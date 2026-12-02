@@ -95,12 +95,19 @@ const DATA = {"swar": [["অ", "অজগর", "🐍", "অজগর একট�
 const pad2 = n => String(n).padStart(2,'0');
 const pad3 = n => String(n).padStart(3,'0');
 const letterAudio = i => 'audio/letter-'+pad2(i+1)+'.mp3';
+/* v1.2 (Hafiz's rule): tile tap speaks ONLY the letter's name —
+   letter-name-01.mp3 … letter-name-46.mp3 (just "অ।"). Numbering pairs with
+   the full files: letter-name-NN goes with letter-NN (ক = 12, not 11). */
+const letterNameAudio = i => 'audio/letter-name-'+pad2(i+1)+'.mp3';
 const numAudio = n => 'audio/num-'+pad3(n)+'.mp3';
 const rhymeAudio = i => 'audio/rhyme-'+pad2(i+1)+'.mp3';
 const rhymeLineAudio = (i,j) => 'audio/rhyme-'+pad2(i+1)+'-l'+pad2(j+1)+'.mp3';
 const namtaAudio = (t,r) => 'audio/namta-'+t+'-'+r+'.mp3';
 const itemAudio = i => 'audio/item-'+pad2(i+1)+'.mp3';
 const abcdAudio = i => 'audio/abcd-'+pad2(i+1)+'.mp3';
+/* v1.2 (Hafiz's rule): ABCD tile tap speaks ONLY the Bengali letter name —
+   abcd-name-01.mp3 … abcd-name-26.mp3 (just "এ।"). Pairs with abcd-NN. */
+const abcdNameAudio = i => 'audio/abcd-name-'+pad2(i+1)+'.mp3';
 const quizAudio = name => 'audio/quiz-'+name+'.mp3';
 
 /* ---------- audio engine ---------- */
@@ -207,23 +214,32 @@ let curLetter = {sec:'swar', idx:0};
 function letterList(sec){ return sec==='swar' ? DATA.swar : DATA.byanjan; }
 function letterOffset(sec){ return sec==='swar' ? 0 : DATA.swar.length; }
 function letterText(sec,i){ const L=letterList(sec)[i]; return L[0]+'। '+L[1]+'। '+L[3]; }
+/* v1.2: fallback text for the letter-name file — the letter alone, e.g. "অ।" */
+function letterNameText(sec,i){ return letterList(sec)[i][0]+'।'; }
 function showLetter(sec,i){
   const L=letterList(sec)[i]; curLetter={sec,idx:i};
   const st=document.getElementById('stage-'+sec);
   st.innerHTML='<div class="big">'+L[0]+'</div><div class="emoji">'+L[2]+'</div><div class="word">'+L[1]+'</div><div class="meaning">'+L[3]+'</div><div class="row"><button class="btn blue" onclick="replayLetter()">🔊 আবার শোনো</button><button class="btn" onclick="nextLetter()">পরেরটা ➡</button></div>';
   markPlaying(document.querySelectorAll('#grid-'+sec+' .tile')[i]);
 }
+/* v1.2 (Hafiz's rule 1): a tile tap speaks ONLY the letter's name
+   (letter-name-XX.mp3). The STAGE still shows the big letter + word +
+   meaning on screen — only the AUDIO is letter-only. */
 function playLetter(sec,i){
   showLetter(sec,i);
-  playSingle(letterAudio(letterOffset(sec)+i), letterText(sec,i));
+  playSingle(letterNameAudio(letterOffset(sec)+i), letterNameText(sec,i));
 }
-function replayLetter(){ playSingle(letterAudio(letterOffset(curLetter.sec)+curLetter.idx), letterText(curLetter.sec,curLetter.idx)); }
+function replayLetter(){ playSingle(letterNameAudio(letterOffset(curLetter.sec)+curLetter.idx), letterNameText(curLetter.sec,curLetter.idx)); }
 function nextLetter(){
   const list=letterList(curLetter.sec);
   const ni=(curLetter.idx+1)%list.length;
   playLetter(curLetter.sec, ni);
 }
 async function playAllLetters(sec){
+  /* v1.2 (Hafiz's rule 2): continuous play-all speaks the FULL files
+     (letter-XX.mp3: letter → word → meaning) one after another, chained by
+     the sequence token — a manual tap bumps the token and stops the chain
+     cleanly (B2), and ⏹ থামো stops it too. Runs to the section end. */
   stopAll=false;
   const tok=++seqToken;
   const list=letterList(sec);
@@ -248,12 +264,14 @@ function buildLetters(){
 
 /* ---------- listen-and-find quiz ---------- */
 let findTarget=null, findStars={swar:0,byanjan:0,abcd:0};
-/* Quiz data per section: letters use letterAudio, ABCD uses abcdAudio. */
+/* Quiz data per section: the prompt speaks ONLY the letter's name
+   (letter-name / abcd-name files, v1.2) — speaking the word as well would
+   give the answer away, and the quiz asks which letter was heard. */
 function quizData(sec){
   if(sec==='abcd') return {list:DATA.abcd, label:i=>DATA.abcd[i][0],
-    audio:i=>abcdAudio(i), text:i=>abcdText(i)};
+    audio:i=>abcdNameAudio(i), text:i=>abcdNameText(i)};
   return {list:letterList(sec), label:i=>letterList(sec)[i][0],
-    audio:i=>letterAudio(letterOffset(sec)+i), text:i=>letterText(sec,i)};
+    audio:i=>letterNameAudio(letterOffset(sec)+i), text:i=>letterNameText(sec,i)};
 }
 function findQuizStart(sec){
   /* B7: never start a round in a section the user has left. */
@@ -326,6 +344,9 @@ function playNumber(n){
 function replayNumber(){ playSingle(numAudio(curNum), numDigit(curNum)+'। '+numWord(curNum)+'।'); }
 function nextNumber(){ playNumber(curNum%100+1); }
 async function playAllNumbers(){
+  /* v1.2 (Hafiz's rule 3): counts CONTINUOUSLY ১ → ১০০, chained by the
+     sequence token (B2) — a manual tap or ⏹ থামো stops the chain cleanly.
+     Each num-NNN.mp3 speaks digit + word only (verified: no extra words). */
   stopAll=false;
   const tok=++seqToken;
   for(let n=1;n<=100;n++){
@@ -373,16 +394,21 @@ function playRhymeLine(j){
   markPlaying(document.getElementById('rhyme-line-'+j));
   playSingle(rhymeLineAudio(curRhyme,j), R.lines[j]);
 }
-/* B8+B2: "পুরো ছড়া শোনো" now plays the single full-rhyme file
+/* B8+B2: "পুরো ছড়া শোনো" plays the single full-rhyme file per rhyme
    (rhyme-01.mp3 … rhyme-10.mp3) instead of sequencing the line files —
-   one file, no line/highlight race, and the 10 full files are no longer dead.
-   Line-by-line taps still work via playRhymeLine above. */
+   one file per rhyme, no line/highlight race, and the 10 full files are
+   no longer dead. Line-by-line taps still work via playRhymeLine above.
+   v1.2 (Hafiz's rule 2): CONTINUOUS — after the current rhyme's full file
+   it goes on to the next rhyme's full file, chained by the sequence token,
+   until the last rhyme ends; a manual tap or ⏹ থামো stops the chain. */
 async function playAllRhyme(){
   stopAll=false;
   const tok=++seqToken;
-  const R=DATA.rhymes[curRhyme];
-  markPlaying(document.querySelectorAll('.rhyme-title')[curRhyme]);
-  await playFile(rhymeAudio(curRhyme), R.lines.join(' '));
+  for(let r=curRhyme;r<DATA.rhymes.length;r++){
+    if(stopAll || tok!==seqToken) break;
+    showRhyme(r);
+    await playFile(rhymeAudio(r), DATA.rhymes[r].lines.join(' '));
+  }
   if(tok!==seqToken) return;
   markPlaying(null);
 }
@@ -417,6 +443,8 @@ function playNamtaRow(r){
   playSingle(namtaAudio(curTable,r), namtaSpoken(curTable,r));
 }
 async function playAllNamta(){
+  /* v1.2 (rule 2): continuous within the selected table — its 10 rows in
+     order, chained by the sequence token; a manual tap stops the chain. */
   stopAll=false;
   const tok=++seqToken;
   for(let r=1;r<=10;r++){
@@ -535,6 +563,7 @@ function playItem(i){
 function replayItem(){ playSingle(itemAudio(curItem), itemText(curItem)); }
 function nextItem(){ playItem((curItem+1)%20); }
 async function playAllItems(){
+  /* v1.2 (rule 2): continuous — all 20 items in order, token-chained. */
   stopAll=false;
   const tok=++seqToken;
   for(let i=0;i<20;i++){
@@ -573,6 +602,7 @@ function playColour(i){
 function replayColour(){ playSingle(itemAudio(20+curColour), colourText(curColour)); }
 function nextColour(){ playColour((curColour+1)%10); }
 async function playAllColours(){
+  /* v1.2 (rule 2): continuous — all 10 colours in order, token-chained. */
   stopAll=false;
   const tok=++seqToken;
   for(let i=0;i<10;i++){
@@ -594,6 +624,8 @@ function buildColours(){
 /* ---------- ABCD (v1.1) ---------- */
 let curAbcd=0;
 function abcdText(i){ const A=DATA.abcd[i]; return A[1]+'। '+A[3]+'। '+A[5]; }
+/* v1.2: fallback text for the ABCD-name file — the Bengali name alone, "এ।" */
+function abcdNameText(i){ return DATA.abcd[i][1]+'।'; }
 function showAbcd(i){
   curAbcd=i;
   const A=DATA.abcd[i];
@@ -601,13 +633,19 @@ function showAbcd(i){
   st.innerHTML='<div class="big">'+A[0]+'</div><div class="emoji">'+A[4]+'</div><div class="word">'+A[2]+' • '+A[3]+'</div><div class="meaning">'+A[5]+'</div><div class="row"><button class="btn blue" onclick="replayAbcd()">🔊 আবার শোনো</button><button class="btn" onclick="nextAbcd()">পরেরটা ➡</button></div>';
   markPlaying(document.querySelectorAll('#grid-abcd .tile')[i]);
 }
+/* v1.2 (Hafiz's rule 4): ABCD tile tap speaks ONLY the Bengali letter
+   name (abcd-name-XX.mp3, just "এ।"). Stage still shows letter + word +
+   meaning; "আবার শোনো" / "পরেরটা" are name-only too. */
 function playAbcd(i){
   showAbcd(i);
-  playSingle(abcdAudio(i), abcdText(i));
+  playSingle(abcdNameAudio(i), abcdNameText(i));
 }
-function replayAbcd(){ playSingle(abcdAudio(curAbcd), abcdText(curAbcd)); }
+function replayAbcd(){ playSingle(abcdNameAudio(curAbcd), abcdNameText(curAbcd)); }
 function nextAbcd(){ playAbcd((curAbcd+1)%26); }
 async function playAllAbcd(){
+  /* v1.2 (Hafiz's rule 2+4): continuous play-all speaks the FULL files
+     (abcd-XX.mp3: name → word → meaning) one after another, chained by the
+     sequence token — a manual tap stops the chain cleanly (B2). */
   stopAll=false;
   const tok=++seqToken;
   for(let i=0;i<26;i++){

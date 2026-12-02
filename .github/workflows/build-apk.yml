@@ -55,10 +55,10 @@ jobs:
           sha256sum "$APK"
           "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK" | head -8
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$APK"
-          echo "--- MP3s packaged under assets/audio/ (expect 390: 364 v1.0 + 26 ABCD):"
+          echo "--- MP3s packaged under assets/audio/ (expect 462: 390 v1.1 take-1 + 72 letter/abcd-name):"
           MP3N=$(unzip -l "$APK" | grep -c 'assets/audio/.*\.mp3')
           echo "MP3 count in APK: $MP3N"
-          [ "$MP3N" -eq 390 ] || { echo "ERROR: expected 390 MP3s, got $MP3N"; exit 1; }
+          [ "$MP3N" -eq 462 ] || { echo "ERROR: expected 462 MP3s, got $MP3N"; exit 1; }
           echo "--- index.html packaged:"
           unzip -l "$APK" | grep 'assets/index.html'
           unzip -t "$APK" | tail -2
