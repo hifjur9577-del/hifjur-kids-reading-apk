@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warm diagonal gradient: header coral -> orange -> amber.
+     Used as the window background AND the splash overlay so the
+     app opens on colour, never on white. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="#FF6B6B"
+        android:centerColor="#FF8C1A"
+        android:endColor="#FFA500"
+        android:type="linear" />
+</shape>

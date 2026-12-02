@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KidsReading" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/kids_coral</item>
+        <item name="colorPrimaryDark">@color/kids_deep_orange</item>
+        <item name="colorAccent">@color/kids_orange</item>
+        <item name="android:statusBarColor">@color/kids_deep_orange</item>
+        <!-- Warm gradient window background: no blank white flash
+             while the WebView loads (matches the splash overlay). -->
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>

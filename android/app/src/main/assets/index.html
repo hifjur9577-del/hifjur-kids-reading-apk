@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>হিফজুর কিডস রিডিং</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans Bengali","SolaimanLipi","Siyam Rupali",sans-serif;background:#FFF7E6;color:#333;min-height:100vh}
+header{background:linear-gradient(135deg,#FF6B6B,#FFA500);color:#fff;text-align:center;padding:14px 10px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{font-size:26px}
+header p{font-size:14px;opacity:.95}
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px;background:#fff;border-bottom:2px solid #FFE0B2;position:sticky;top:64px;z-index:40}
+nav button{flex:0 0 auto;border:none;border-radius:20px;padding:10px 16px;font-size:17px;font-weight:bold;font-family:inherit;background:#FFF3E0;color:#E65100;cursor:pointer}
+nav button.active{background:#FF6B6B;color:#fff}
+main{padding:12px;max-width:900px;margin:0 auto}
+section{display:none}
+section.active{display:block}
+h2{font-size:22px;color:#D84315;margin:8px 0;text-align:center}
+.playall{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:12px 20px;font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer;color:#fff;background:#4CAF50;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.btn.stop{background:#9E9E9E}
+.btn.blue{background:#2196F3}
+.btn.orange{background:#FF9800}
+.btn.purple{background:#9C27B0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;margin:12px 0}
+.tile{border:3px solid #FFD54F;background:#fff;border-radius:16px;padding:12px 4px;font-size:30px;font-weight:bold;cursor:pointer;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.12);font-family:inherit;color:#333}
+.tile small{display:block;font-size:13px;color:#777;font-weight:normal;margin-top:2px}
+.tile.playing{border-color:#FF5722;background:#FFF3E0;transform:scale(1.06)}
+.stage{background:#fff;border:3px solid #FF9800;border-radius:20px;padding:18px;text-align:center;margin:12px 0;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.stage .big{font-size:90px;line-height:1.1}
+.stage .emoji{font-size:70px}
+.stage .word{font-size:34px;font-weight:bold;color:#D84315;margin-top:6px}
+.stage .meaning{font-size:20px;color:#555;margin-top:6px}
+.stage .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px auto;max-width:520px}
+.dot{width:16px;height:16px;border-radius:50%;background:#FF5722;display:inline-block}
+.dot.blue{background:#2196F3}
+.rhyme-title{width:100%;text-align:left;background:#fff;border:3px solid #CE93D8;border-radius:14px;padding:14px;font-size:20px;font-weight:bold;cursor:pointer;margin:6px 0;font-family:inherit;color:#6A1B9A}
+.rhyme-title.playing{border-color:#9C27B0;background:#F3E5F5}
+.line{padding:12px 10px;font-size:22px;border-bottom:1px solid #eee;cursor:pointer;border-radius:10px}
+.line.playing{background:#F3E5F5}
+.namta-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #90CAF9;border-radius:12px;padding:12px 16px;font-size:24px;font-weight:bold;margin:6px 0;cursor:pointer}
+.namta-row.playing{background:#E3F2FD;border-color:#1976D2}
+.math-box{background:#fff;border:3px solid #81C784;border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+.math-q{font-size:44px;font-weight:bold;margin:10px 0}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.choice{border:3px solid #FFD54F;background:#FFFDE7;border-radius:14px;padding:16px;font-size:32px;font-weight:bold;cursor:pointer;font-family:inherit}
+.choice.right{border-color:#4CAF50;background:#E8F5E9}
+.choice.wrong{border-color:#F44336;background:#FFEBEE}
+.stars{font-size:26px;text-align:center;margin:6px 0}
+.example{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #A5D6A7;border-radius:12px;padding:10px 14px;font-size:24px;font-weight:bold;margin:6px 0;cursor:pointer}
+.example.playing{background:#E8F5E9;border-color:#43A047}
+.quiz-panel{background:#EDE7F6;border:3px solid #7E57C2;border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+footer{text-align:center;color:#999;font-size:13px;padding:18px}
+</style>
+</head>
+<body>
+<header><h1>📚 হিফজুর কিডস রিডিং</h1><p>শুনে শিখি • খেলে শিখি • অফলাইন অ্যাপ</p></header>
+<nav id="tabs">
+<button data-tab="swar" class="active">স্বরবর্ণ</button>
+<button data-tab="byanjan">ব্যঞ্জনবর্ণ</button>
+<button data-tab="nums">সংখ্যা</button>
+<button data-tab="rhymes">ছড়া</button>
+<button data-tab="namta">নামতা</button>
+<button data-tab="maths">অংক</button>
+<button data-tab="items">ফল ও প্রাণী</button>
+<button data-tab="colours">রঙ</button>
+</nav>
+<main>
+<section id="sec-swar" class="active"><h2>🔤 স্বরবর্ণ</h2><div class="playall"><button class="btn" onclick="playAllLetters('swar')">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-swar"></div><div class="grid" id="grid-swar"></div><div class="quiz-panel"><h3>🎧 শোনো আর খুঁজে বের করো</h3><p>কোন অক্ষরটি শুনলে? সঠিক অক্ষরে চাপ দাও!</p><div class="stars" id="find-stars-swar">⭐ ০</div><button class="btn blue" onclick="findQuizStart('swar')">▶ শোনো</button><div class="grid" id="find-grid-swar" style="margin-top:12px"></div></div></section>
+<section id="sec-byanjan"><h2>🔤 ব্যঞ্জনবর্ণ</h2><div class="playall"><button class="btn" onclick="playAllLetters('byanjan')">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-byanjan"></div><div class="grid" id="grid-byanjan"></div><div class="quiz-panel"><h3>🎧 শোনো আর খুঁজে বের করো</h3><p>কোন অক্ষরটি শুনলে? সঠিক অক্ষরে চাপ দাও!</p><div class="stars" id="find-stars-byanjan">⭐ ০</div><button class="btn blue" onclick="findQuizStart('byanjan')">▶ শোনো</button><div class="grid" id="find-grid-byanjan" style="margin-top:12px"></div></div></section>
+<section id="sec-nums"><h2>🔢 সংখ্যা ১–১০০</h2><div class="playall"><button class="btn" onclick="playAllNumbers()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-nums"></div><div class="grid" id="grid-nums"></div></section>
+<section id="sec-rhymes"><h2>🎵 ছড়া কবিতা</h2><p style="text-align:center;color:#777">ছড়ার নামে চাপ দাও, তারপর লাইনে লাইনে শোনো!</p><div id="rhyme-list"></div><div id="rhyme-detail"></div></section>
+<section id="sec-namta"><h2>✖️ নামতা</h2><div class="playall" id="namta-picker" style="flex-wrap:wrap"></div><div class="playall"><button class="btn" onclick="playAllNamta()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div id="namta-rows"></div></section>
+<section id="sec-maths"><h2>➕➖ অংক</h2><div class="playall"><button class="btn orange" id="math-mode-add" onclick="setMathMode('add')">➕ যোগ</button><button class="btn purple" id="math-mode-sub" onclick="setMathMode('sub')">➖ বিয়োগ</button></div><h3 style="text-align:center;margin-top:10px">✏️ অনুশীলন — উদাহরণে চাপ দিলে শোনা যাবে</h3><div id="math-examples"></div><div class="playall"><button class="btn blue" onclick="newExamples()">🔄 নতুন উদাহরণ</button></div><div class="math-box"><h3>🧮 কুইজ — সঠিক উত্তর খুঁজে বের করো!</h3><div class="stars" id="math-stars">⭐ ০</div><div class="math-q" id="math-q">?</div><div class="dots" id="math-dots"></div><div class="playall"><button class="btn blue" onclick="speakMathQuestion()">🔊 প্রশ্ন শোনো</button></div><div class="choices" id="math-choices"></div><div class="playall"><button class="btn" onclick="newMathQuestion()">🔄 নতুন প্রশ্ন</button></div></div></section>
+<section id="sec-items"><h2>🍎 ফল ও প্রাণী</h2><div class="playall"><button class="btn" onclick="playAllItems()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-items"></div><h3 style="text-align:center;color:#D84315">🍎 ফল</h3><div class="grid" id="grid-fruits"></div><h3 style="text-align:center;color:#D84315">🐄 প্রাণী</h3><div class="grid" id="grid-animals"></div></section>
+<section id="sec-colours"><h2>🎨 রঙ</h2><div class="playall"><button class="btn" onclick="playAllColours()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-colours"></div><div class="grid" id="grid-colours"></div></section>
+</main>
+<footer>হিফজুর কিডস রিডিং • সব অডিও আসল বাংলা কণ্ঠে • ইন্টারনেট ছাড়াই চলে</footer>
+<script>
+const DATA = {"swar": [["অ", "অজগর", "🐍", "অজগর একটি লম্বা সাপ।"], ["আ", "আম", "🥭", "আম একটি মিষ্টি ফল।"], ["ই", "ইঁদুর", "🐭", "ইঁদুর ছোট একটি প্রাণী।"], ["ঈ", "ঈগল", "🦅", "ঈগল আকাশে উড়ে।"], ["উ", "উট", "🐪", "উট মরুভূমির প্রাণী।"], ["ঊ", "ঊষা", "🌅", "ঊষা ভোরের আলো।"], ["ঋ", "ঋষি", "🧘", "ঋষি ধ্যান করেন।"], ["এ", "একতারা", "🎶", "একতারা একটি বাদ্যযন্ত্র।"], ["ঐ", "ঐরাবত", "🐘", "ঐরাবত একটি সাদা হাতি।"], ["ও", "ওল", "🍠", "ওল একটি সবজি।"], ["ঔ", "ঔষধ", "💊", "ঔষধ খেলে অসুখ সারে।"]], "byanjan": [["ক", "কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["খ", "খরগোশ", "🐰", "খরগোশ লাফিয়ে চলে।"], ["গ", "গরু", "🐄", "গরু দুধ দেয়।"], ["ঘ", "ঘড়ি", "🕐", "ঘড়ি সময় দেখায়।"], ["ঙ", "সঙ", "🤡", "সঙ সেজে সবাই হাসে।"], ["চ", "চাঁদ", "🌙", "চাঁদ রাতে ওঠে।"], ["ছ", "ছাতা", "☂️", "ছাতা বৃষ্টি থেকে বাঁচায়।"], ["জ", "জাহাজ", "🚢", "জাহাজ সমুদ্রে চলে।"], ["ঝ", "ঝরনা", "💦", "ঝরনা পাহাড় থেকে নামে।"], ["ঞ", "মিঞা", "👳", "মিঞা একজন ভালো মানুষ।"], ["ট", "টমেটো", "🍅", "টমেটো একটি সবজি।"], ["ঠ", "ঠোঁট", "👄", "ঠোঁট দিয়ে কথা বলি।"], ["ড", "ডিম", "🥚", "ডিম থেকে বাচ্চা হয়।"], ["ঢ", "ঢোল", "🥁", "ঢোল বাজিয়ে গান হয়।"], ["ণ", "বীণা", "🎻", "বীণা একটি বাদ্যযন্ত্র।"], ["ত", "তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["থ", "থালা", "🍽️", "থালায় ভাত খাই।"], ["দ", "দরজা", "🚪", "দরজা দিয়ে ঘরে ঢুকি।"], ["ধ", "ধান", "🌾", "ধান থেকে চাল হয়।"], ["ন", "নৌকা", "⛵", "নৌকা নদীতে চলে।"], ["প", "পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["ফ", "ফুল", "🌸", "ফুল সুন্দর আর সুগন্ধি।"], ["ব", "বই", "📖", "বই পড়ে জ্ঞান বাড়ে।"], ["ভ", "ভালুক", "🐻", "ভালুক বনের প্রাণী।"], ["ম", "মাছ", "🐟", "মাছ পানিতে থাকে।"], ["য", "যব", "🌿", "যব একটি ফসল।"], ["র", "রাজা", "👑", "রাজা দেশ চালান।"], ["ল", "লেবু", "🍋", "লেবু টক ফল।"], ["শ", "শাপলা", "🪷", "শাপলা বাংলাদেশের জাতীয় ফুল।"], ["ষ", "ষাঁড়", "🐂", "ষাঁড় শক্তিশালী প্রাণী।"], ["স", "সূর্য", "☀️", "সূর্য দিনে আলো দেয়।"], ["হ", "হাতি", "🐘", "হাতি বড় প্রাণী।"], ["ড়", "গাড়ি", "🚗", "গাড়িতে চড়ে যাই।"], ["ঢ়", "আষাঢ়", "🌧️", "আষাঢ় বর্ষার মাস।"], ["য়", "ময়ূর", "🦚", "ময়ূর সুন্দর পাখি।"]], "nums": [[1, "১", "এক"], [2, "২", "দুই"], [3, "৩", "তিন"], [4, "৪", "চার"], [5, "৫", "পাঁচ"], [6, "৬", "ছয়"], [7, "৭", "সাত"], [8, "৮", "আট"], [9, "৯", "নয়"], [10, "১০", "দশ"], [11, "১১", "এগারো"], [12, "১২", "বারো"], [13, "১৩", "তেরো"], [14, "১৪", "চৌদ্দ"], [15, "১৫", "পনেরো"], [16, "১৬", "ষোলো"], [17, "১৭", "সতেরো"], [18, "১৮", "আঠারো"], [19, "১৯", "ঊনিশ"], [20, "২০", "বিশ"], [21, "২১", "একুশ"], [22, "২২", "বাইশ"], [23, "২৩", "তেইশ"], [24, "২৪", "চব্বিশ"], [25, "২৫", "পঁচিশ"], [26, "২৬", "ছাব্বিশ"], [27, "২৭", "সাতাশ"], [28, "২৮", "আঠাশ"], [29, "২৯", "ঊনত্রিশ"], [30, "৩০", "তিরিশ"], [31, "৩১", "একত্রিশ"], [32, "৩২", "বত্রিশ"], [33, "৩৩", "তেত্রিশ"], [34, "৩৪", "চৌত্রিশ"], [35, "৩৫", "পঁয়ত্রিশ"], [36, "৩৬", "ছত্রিশ"], [37, "৩৭", "সাঁইত্রিশ"], [38, "৩৮", "আটত্রিশ"], [39, "৩৯", "ঊনচল্লিশ"], [40, "৪০", "চল্লিশ"], [41, "৪১", "একচল্লিশ"], [42, "৪২", "বিয়াল্লিশ"], [43, "৪৩", "তেতাল্লিশ"], [44, "৪৪", "চুয়াল্লিশ"], [45, "৪৫", "পঁয়তাল্লিশ"], [46, "৪৬", "ছেচল্লিশ"], [47, "৪৭", "সাতচল্লিশ"], [48, "৪৮", "আটচল্লিশ"], [49, "৪৯", "ঊনপঞ্চাশ"], [50, "৫০", "পঞ্চাশ"], [51, "৫১", "একান্ন"], [52, "৫২", "বাহান্ন"], [53, "৫৩", "তিপ্পান্ন"], [54, "৫৪", "চুয়ান্ন"], [55, "৫৫", "পঞ্চান্ন"], [56, "৫৬", "ছাপ্পান্ন"], [57, "৫৭", "সাতান্ন"], [58, "৫৮", "আটান্ন"], [59, "৫৯", "ঊনষাট"], [60, "৬০", "ষাট"], [61, "৬১", "একষট্টি"], [62, "৬২", "বাষট্টি"], [63, "৬৩", "তেষট্টি"], [64, "৬৪", "চৌষট্টি"], [65, "৬৫", "পঁয়ষট্টি"], [66, "৬৬", "ছেষট্টি"], [67, "৬৭", "সাতষট্টি"], [68, "৬৮", "আটষট্টি"], [69, "৬৯", "ঊনসত্তর"], [70, "৭০", "সত্তর"], [71, "৭১", "একাত্তর"], [72, "৭২", "বাহাত্তর"], [73, "৭৩", "তিয়াত্তর"], [74, "৭৪", "চুয়াত্তর"], [75, "৭৫", "পঁচাত্তর"], [76, "৭৬", "ছিয়াত্তর"], [77, "৭৭", "সাতাত্তর"], [78, "৭৮", "আটাত্তর"], [79, "৭৯", "ঊনআশি"], [80, "৮০", "আশি"], [81, "৮১", "একাশি"], [82, "৮২", "বিরাশি"], [83, "৮৩", "তিরাশি"], [84, "৮৪", "চুরাশি"], [85, "৮৫", "পঁচাশি"], [86, "৮৬", "ছিয়াশি"], [87, "৮৭", "সাতাশি"], [88, "৮৮", "আটাশি"], [89, "৮৯", "ঊননব্বই"], [90, "৯০", "নব্বই"], [91, "৯১", "একানব্বই"], [92, "৯২", "বিরানব্বই"], [93, "৯৩", "তিরানব্বই"], [94, "৯৪", "চুরানব্বই"], [95, "৯৫", "পঁচানব্বই"], [96, "৯৬", "ছিয়ানব্বই"], [97, "৯৭", "সাতানব্বই"], [98, "৯৮", "আটানব্বই"], [99, "৯৯", "নিরানব্বই"], [100, "১০০", "একশো"]], "rhymes": [{"title": "আয় আয় চাঁদ মামা", "lines": ["আয় আয় চাঁদ মামা", "টিপ দিয়ে যা", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা", "ধান ভানলে কুঁড়ো দেব", "মাছ কাটলে মুড়ো দেব", "কালো গাইয়ের দুধ দেব", "দুধ খাবার বাটি দেব", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা"]}, {"title": "আতা গাছে তোতা পাখি", "lines": ["আতা গাছে তোতা পাখি", "ডালিম গাছে মৌ", "এত ডাকি তবু কথা", "কও না কেন বৌ"]}, {"title": "হাট্টিমা টিম টিম", "lines": ["হাট্টিমা টিম টিম", "তারা মাঠে পাড়ে ডিম", "তাদের খাড়া দুটো শিং", "তারা হাট্টিমা টিম টিম"]}, {"title": "বৃষ্টি পড়ে টাপুর টুপুর", "lines": ["বৃষ্টি পড়ে টাপুর টুপুর", "নদে এল বান", "শিব ঠাকুরের বিয়ে হল", "তিন কন্যে দান", "এক কন্যে রাঁধেন বাড়েন", "এক কন্যে খান", "এক কন্যে না খেয়ে", "বাপের বাড়ি যান"]}, {"title": "চাঁদ উঠেছে ফুল ফুটেছে", "lines": ["চাঁদ উঠেছে", "ফুল ফুটেছে", "কদম তলায় কে", "হাতি নাচছে", "ঘোড়া নাচছে", "সোনামণির বে"]}, {"title": "আম পাতা জোড়া জোড়া", "lines": ["আম পাতা জোড়া জোড়া", "মারব চাবুক চড়ব ঘোড়া", "ওরে বুবু সরে দাঁড়া", "আসছে আমার পাগলা ঘোড়া", "পাগলা ঘোড়া খেপেছে", "চাবুক ছুঁড়ে মেরেছে"]}, {"title": "আগডুম বাগডুম", "lines": ["আগডুম বাগডুম", "ঘোড়াডুম সাজে", "ঢাক ঢোল ঝাঁঝর বাজে", "বাজতে বাজতে চলল ঢুলি", "ঢুলি গেল কমলাফুলি"]}, {"title": "বাবুরাম সাপুড়ে", "lines": ["বাবুরাম সাপুড়ে", "কোথা যাস বাপুরে", "আয় বাবা দেখে যা", "দুটো সাপ রেখে যা", "যে সাপের চোখ নেই", "শিং নেই নখ নেই", "ছোটে না কি হাঁটে না", "কাউকে যে কাটে না", "করে না কো ফোঁস ফাঁস", "মারে নাকো ঢুঁস ঢাঁস", "নেই কোনো উৎপাত", "খায় শুধু দুধ ভাত", "সেই সাপ জ্যান্ত", "গোটা দুই আনতো", "তেড়ে মেরে ডান্ডা", "করে দিই ঠান্ডা"]}, {"title": "ঘুমপাড়ানি মাসি পিসি", "lines": ["ঘুমপাড়ানি মাসি পিসি", "মোদের বাড়ি এসো", "খাট নাই পালং নাই", "চোখ পেতে বসো", "বাটা ভরা পান দেব", "গাল ভরে খেয়ো", "খোকার চোখে ঘুম নাই", "ঘুম দিয়ে যেয়ো"]}, {"title": "আয় বৃষ্টি ঝেঁপে", "lines": ["আয় বৃষ্টি ঝেঁপে", "ধান দেব মেপে", "লেবুর পাতা করমচা", "যা বৃষ্টি ঝরে যা"]}], "fruits": [["আম", "🥭", "আম একটি মিষ্টি ফল।"], ["কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["আপেল", "🍎", "আপেল লাল আর মিষ্টি।"], ["কমলা", "🍊", "কমলা একটি রসালো ফল।"], ["আঙুর", "🍇", "আঙুর ছোট ছোট গোল ফল।"], ["পেঁপে", "🍈", "পেঁপে খেলে শরীর ভালো থাকে।"], ["লিচু", "🍒", "লিচু লাল আর মিষ্টি ফল।"], ["কাঁঠাল", "🍈", "কাঁঠাল বাংলাদেশের জাতীয় ফল।"], ["তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["নারকেল", "🥥", "নারকেলের পানি মিষ্টি।"]], "animals": [["গরু", "🐄", "গরু দুধ দেয়।"], ["ছাগল", "🐐", "ছাগল ঘাস খায়।"], ["কুকুর", "🐶", "কুকুর বাড়ি পাহারা দেয়।"], ["বিড়াল", "🐱", "বিড়াল দুধ খেতে ভালোবাসে।"], ["হাতি", "🐘", "হাতি বড় প্রাণী।"], ["বাঘ", "🐯", "বাঘ বনের রাজা।"], ["সিংহ", "🦁", "সিংহ গর্জন করে।"], ["পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["মাছ", "🐟", "মাছ পানিতে থাকে।"], ["ঘোড়া", "🐴", "ঘোড়া দৌড়ে চলে।"]], "colours": [["লাল", "🔴", "লাল রং টকটকে।"], ["নীল", "🔵", "নীল রং আকাশের মতো।"], ["সবুজ", "🟢", "সবুজ রং গাছের পাতার মতো।"], ["হলুদ", "🟡", "হলুদ রং সূর্যের মতো।"], ["কমলা", "🟠", "কমলা রং কমলা ফলের মতো।"], ["গোলাপি", "🌸", "গোলাপি রং ফুলের মতো।"], ["বেগুনি", "🟣", "বেগুনি রং সুন্দর।"], ["সাদা", "⚪", "সাদা রং দুধের মতো।"], ["কালো", "⚫", "কালো রং রাতের মতো।"], ["বাদামি", "🟤", "বাদামি রং মাটির মতো।"]], "multSuffix": {"1": "একে", "2": "দুয়ে", "3": "তিনে", "4": "চারে", "5": "পাঁচে", "6": "ছয়ে", "7": "সাতে", "8": "আটে", "9": "নয়ে", "10": "দশে"}, "numWord": {"1": "এক", "2": "দুই", "3": "তিন", "4": "চার", "5": "পাঁচ", "6": "ছয়", "7": "সাত", "8": "আট", "9": "নয়", "10": "দশ", "11": "এগারো", "12": "বারো", "13": "তেরো", "14": "চৌদ্দ", "15": "পনেরো", "16": "ষোলো", "17": "সতেরো", "18": "আঠারো", "19": "ঊনিশ", "20": "বিশ", "21": "একুশ", "22": "বাইশ", "23": "তেইশ", "24": "চব্বিশ", "25": "পঁচিশ", "26": "ছাব্বিশ", "27": "সাতাশ", "28": "আঠাশ", "29": "ঊনত্রিশ", "30": "তিরিশ", "31": "একত্রিশ", "32": "বত্রিশ", "33": "তেত্রিশ", "34": "চৌত্রিশ", "35": "পঁয়ত্রিশ", "36": "ছত্রিশ", "37": "সাঁইত্রিশ", "38": "আটত্রিশ", "39": "ঊনচল্লিশ", "40": "চল্লিশ", "41": "একচল্লিশ", "42": "বিয়াল্লিশ", "43": "তেতাল্লিশ", "44": "চুয়াল্লিশ", "45": "পঁয়তাল্লিশ", "46": "ছেচল্লিশ", "47": "সাতচল্লিশ", "48": "আটচল্লিশ", "49": "ঊনপঞ্চাশ", "50": "পঞ্চাশ", "51": "একান্ন", "52": "বাহান্ন", "53": "তিপ্পান্ন", "54": "চুয়ান্ন", "55": "পঞ্চান্ন", "56": "ছাপ্পান্ন", "57": "সাতান্ন", "58": "আটান্ন", "59": "ঊনষাট", "60": "ষাট", "61": "একষট্টি", "62": "বাষট্টি", "63": "তেষট্টি", "64": "চৌষট্টি", "65": "পঁয়ষট্টি", "66": "ছেষট্টি", "67": "সাতষট্টি", "68": "আটষট্টি", "69": "ঊনসত্তর", "70": "সত্তর", "71": "একাত্তর", "72": "বাহাত্তর", "73": "তিয়াত্তর", "74": "চুয়াত্তর", "75": "পঁচাত্তর", "76": "ছিয়াত্তর", "77": "সাতাত্তর", "78": "আটাত্তর", "79": "ঊনআশি", "80": "আশি", "81": "একাশি", "82": "বিরাশি", "83": "তিরাশি", "84": "চুরাশি", "85": "পঁচাশি", "86": "ছিয়াশি", "87": "সাতাশি", "88": "আটাশি", "89": "ঊননব্বই", "90": "নব্বই", "91": "একানব্বই", "92": "বিরানব্বই", "93": "তিরানব্বই", "94": "চুরানব্বই", "95": "পঁচানব্বই", "96": "ছিয়ানব্বই", "97": "সাতানব্বই", "98": "আটানব্বই", "99": "নিরানব্বই", "100": "একশো"}, "numDigit": {"1": "১", "2": "২", "3": "৩", "4": "৪", "5": "৫", "6": "৬", "7": "৭", "8": "৮", "9": "৯", "10": "১০", "11": "১১", "12": "১২", "13": "১৩", "14": "১৪", "15": "১৫", "16": "১৬", "17": "১৭", "18": "১৮", "19": "১৯", "20": "২০", "21": "২১", "22": "২২", "23": "২৩", "24": "২৪", "25": "২৫", "26": "২৬", "27": "২৭", "28": "২৮", "29": "২৯", "30": "৩০", "31": "৩১", "32": "৩২", "33": "৩৩", "34": "৩৪", "35": "৩৫", "36": "৩৬", "37": "৩৭", "38": "৩৮", "39": "৩৯", "40": "৪০", "41": "৪১", "42": "৪২", "43": "৪৩", "44": "৪৪", "45": "৪৫", "46": "৪৬", "47": "৪৭", "48": "৪৮", "49": "৪৯", "50": "৫০", "51": "৫১", "52": "৫২", "53": "৫৩", "54": "৫৪", "55": "৫৫", "56": "৫৬", "57": "৫৭", "58": "৫৮", "59": "৫৯", "60": "৬০", "61": "৬১", "62": "৬২", "63": "৬৩", "64": "৬৪", "65": "৬৫", "66": "৬৬", "67": "৬৭", "68": "৬৮", "69": "৬৯", "70": "৭০", "71": "৭১", "72": "৭২", "73": "৭৩", "74": "৭৪", "75": "৭৫", "76": "৭৬", "77": "৭৭", "78": "৭৮", "79": "৭৯", "80": "৮০", "81": "৮১", "82": "৮২", "83": "৮৩", "84": "৮৪", "85": "৮৫", "86": "৮৬", "87": "৮৭", "88": "৮৮", "89": "৮৯", "90": "৯০", "91": "৯১", "92": "৯২", "93": "৯৩", "94": "৯৪", "95": "৯৫", "96": "৯৬", "97": "৯৭", "98": "৯৮", "99": "৯৯", "100": "১০০"}};
+const pad2 = n => String(n).padStart(2,'0');
+const pad3 = n => String(n).padStart(3,'0');
+const letterAudio = i => 'audio/letter-'+pad2(i+1)+'.mp3';
+const numAudio = n => 'audio/num-'+pad3(n)+'.mp3';
+const rhymeAudio = i => 'audio/rhyme-'+pad2(i+1)+'.mp3';
+const rhymeLineAudio = (i,j) => 'audio/rhyme-'+pad2(i+1)+'-l'+pad2(j+1)+'.mp3';
+const namtaAudio = (t,r) => 'audio/namta-'+t+'-'+r+'.mp3';
+const itemAudio = i => 'audio/item-'+pad2(i+1)+'.mp3';
+const quizAudio = name => 'audio/quiz-'+name+'.mp3';
+
+/* ---------- audio engine ---------- */
+let currentAudio = null, stopAll = false;
+function speakFallback(text){
+  return new Promise(res=>{
+    try{
+      if(!('speechSynthesis' in window)) return res();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'bn-BD'; u.onend = ()=>res(); u.onerror = ()=>res();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(res, 8000);
+    }catch(e){ res(); }
+  });
+}
+function playFile(src, fallbackText){
+  return new Promise(res=>{
+    if(stopAll) return res();
+    try{ if(currentAudio) currentAudio.pause(); }catch(e){}
+    const a = new Audio(src); currentAudio = a;
+    let done = false;
+    const finish = ()=>{ if(!done){ done=true; res(); } };
+    a.onended = finish;
+    a.onerror = ()=>{ speakFallback(fallbackText||'').then(finish); };
+    const p = a.play();
+    if(p) p.catch(()=>{ speakFallback(fallbackText||'').then(finish); });
+    setTimeout(finish, 30000);
+  });
+}
+async function playSeq(list){
+  for(const it of list){
+    if(stopAll) break;
+    await playFile(it.src, it.text);
+  }
+}
+function stopPlayback(){
+  stopAll = true;
+  try{ if(currentAudio) currentAudio.pause(); }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
+  setTimeout(()=>{ stopAll = false; }, 300);
+}
+function markPlaying(el){
+  document.querySelectorAll('.playing').forEach(x=>x.classList.remove('playing'));
+  if(el) el.classList.add('playing');
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.onclick = ()=>{
+    stopPlayback();
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('sec-'+b.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- letters ---------- */
+let curLetter = {sec:'swar', idx:0};
+function letterList(sec){ return sec==='swar' ? DATA.swar : DATA.byanjan; }
+function letterOffset(sec){ return sec==='swar' ? 0 : DATA.swar.length; }
+function letterText(sec,i){ const L=letterList(sec)[i]; return L[0]+'। '+L[1]+'। '+L[3]; }
+function showLetter(sec,i){
+  const L=letterList(sec)[i]; curLetter={sec,idx:i};
+  const st=document.getElementById('stage-'+sec);
+  st.innerHTML='<div class="big">'+L[0]+'</div><div class="emoji">'+L[2]+'</div><div class="word">'+L[1]+'</div><div class="meaning">'+L[3]+'</div><div class="row"><button class="btn blue" onclick="replayLetter()">🔊 আবার শোনো</button><button class="btn" onclick="nextLetter()">পরেরটা ➡</button></div>';
+  markPlaying(document.querySelectorAll('#grid-'+sec+' .tile')[i]);
+}
+function playLetter(sec,i){
+  showLetter(sec,i);
+  playFile(letterAudio(letterOffset(sec)+i), letterText(sec,i));
+}
+function replayLetter(){ playFile(letterAudio(letterOffset(curLetter.sec)+curLetter.idx), letterText(curLetter.sec,curLetter.idx)); }
+function nextLetter(){
+  const list=letterList(curLetter.sec);
+  const ni=(curLetter.idx+1)%list.length;
+  playLetter(curLetter.sec, ni);
+}
+async function playAllLetters(sec){
+  stopAll=false;
+  const list=letterList(sec);
+  for(let i=0;i<list.length;i++){
+    if(stopAll) break;
+    showLetter(sec,i);
+    await playFile(letterAudio(letterOffset(sec)+i), letterText(sec,i));
+  }
+}
+function buildLetters(){
+  ['swar','byanjan'].forEach(sec=>{
+    const g=document.getElementById('grid-'+sec);
+    letterList(sec).forEach((L,i)=>{
+      const b=document.createElement('button');
+      b.className='tile'; b.innerHTML=L[0]+'<small>'+L[1]+'</small>';
+      b.onclick=()=>playLetter(sec,i);
+      g.appendChild(b);
+    });
+    showLetter(sec,0);
+  });
+}
+
+/* ---------- listen-and-find quiz ---------- */
+let findTarget=null, findStars={swar:0,byanjan:0};
+function findQuizStart(sec){
+  const list=letterList(sec);
+  findTarget=Math.floor(Math.random()*list.length);
+  const grid=document.getElementById('find-grid-'+sec);
+  grid.innerHTML='';
+  const opts=new Set([findTarget]);
+  while(opts.size<4) opts.add(Math.floor(Math.random()*list.length));
+  [...opts].sort(()=>Math.random()-0.5).forEach(i=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.textContent=list[i][0];
+    b.onclick=()=>findQuizAnswer(sec,i,b);
+    grid.appendChild(b);
+  });
+  playFile(letterAudio(letterOffset(sec)+findTarget), letterText(sec,findTarget));
+}
+async function findQuizAnswer(sec,i,btn){
+  if(i===findTarget){
+    btn.classList.add('right'); btn.style.background='#E8F5E9'; btn.style.borderColor='#4CAF50';
+    findStars[sec]++;
+    document.getElementById('find-stars-'+sec).textContent='⭐ '+toBn(findStars[sec]);
+    await playFile(quizAudio('thik'),'ঠিক হয়েছে!');
+    setTimeout(()=>findQuizStart(sec), 600);
+  }else{
+    btn.style.background='#FFEBEE'; btn.style.borderColor='#F44336';
+    playFile(quizAudio('abar'),'আবার চেষ্টা করো');
+  }
+}
+
+/* ---------- numbers ---------- */
+function toBn(n){ return String(n).replace(/[0-9]/g, d=>'০১২৩৪৫৬৭৮৯'[d]); }
+function numWord(n){ return DATA.nums[n-1][2]; }
+function numDigit(n){ return DATA.nums[n-1][1]; }
+function dotsHTML(n, cls){
+  let h='<div class="dots">';
+  for(let i=0;i<n;i++) h+='<span class="dot '+(cls||'')+'"></span>';
+  return h+'</div>';
+}
+let curNum=1;
+function showNumber(n){
+  curNum=n;
+  const st=document.getElementById('stage-nums');
+  st.innerHTML='<div class="big">'+numDigit(n)+'</div><div class="word">'+numWord(n)+'</div>'+dotsHTML(n)+'<div class="row"><button class="btn blue" onclick="replayNumber()">🔊 আবার শোনো</button><button class="btn" onclick="nextNumber()">পরেরটা ➡</button></div>';
+  markPlaying(document.querySelectorAll('#grid-nums .tile')[n-1]);
+}
+function playNumber(n){
+  showNumber(n);
+  playFile(numAudio(n), numDigit(n)+'। '+numWord(n)+'।');
+}
+function replayNumber(){ playFile(numAudio(curNum), numDigit(curNum)+'। '+numWord(curNum)+'।'); }
+function nextNumber(){ playNumber(curNum%100+1); }
+async function playAllNumbers(){
+  stopAll=false;
+  for(let n=1;n<=100;n++){
+    if(stopAll) break;
+    showNumber(n);
+    await playFile(numAudio(n), numDigit(n)+'। '+numWord(n)+'।');
+  }
+}
+function buildNumbers(){
+  const g=document.getElementById('grid-nums');
+  for(let n=1;n<=100;n++){
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML=numDigit(n)+'<small>'+numWord(n)+'</small>';
+    b.onclick=()=>playNumber(n);
+    g.appendChild(b);
+  }
+  showNumber(1);
+}
+
+/* ---------- rhymes ---------- */
+let curRhyme=0;
+function buildRhymes(){
+  const list=document.getElementById('rhyme-list');
+  DATA.rhymes.forEach((R,i)=>{
+    const b=document.createElement('button');
+    b.className='rhyme-title'; b.textContent='🎵 '+R.title;
+    b.onclick=()=>showRhyme(i);
+    list.appendChild(b);
+  });
+  showRhyme(0);
+}
+function showRhyme(i){
+  curRhyme=i;
+  const R=DATA.rhymes[i];
+  const d=document.getElementById('rhyme-detail');
+  let h='<div class="stage"><div class="word">🎵 '+R.title+'</div><div class="row"><button class="btn" onclick="playAllRhyme()">▶ পুরো ছড়া শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div></div>';
+  R.lines.forEach((ln,j)=>{
+    h+='<div class="line" id="rhyme-line-'+j+'" onclick="playRhymeLine('+j+')">'+ln+'</div>';
+  });
+  d.innerHTML=h;
+  markPlaying(document.querySelectorAll('.rhyme-title')[i]);
+}
+function playRhymeLine(j){
+  const R=DATA.rhymes[curRhyme];
+  markPlaying(document.getElementById('rhyme-line-'+j));
+  playFile(rhymeLineAudio(curRhyme,j), R.lines[j]);
+}
+async function playAllRhyme(){
+  stopAll=false;
+  const R=DATA.rhymes[curRhyme];
+  for(let j=0;j<R.lines.length;j++){
+    if(stopAll) break;
+    markPlaying(document.getElementById('rhyme-line-'+j));
+    await playFile(rhymeLineAudio(curRhyme,j), R.lines[j]);
+  }
+}
+
+/* ---------- namta ---------- */
+let curTable=2;
+function namtaSpoken(t,r){ return DATA.numWord[String(t)]+' '+DATA.multSuffix[String(r)]+' '+DATA.numWord[String(t*r)]; }
+function buildNamta(){
+  const pk=document.getElementById('namta-picker');
+  for(let t=1;t<=10;t++){
+    const b=document.createElement('button');
+    b.className='btn orange'; b.textContent=numDigit(t)+' এর নামতা';
+    b.onclick=()=>showTable(t);
+    pk.appendChild(b);
+  }
+  showTable(2);
+}
+function showTable(t){
+  curTable=t;
+  const rows=document.getElementById('namta-rows');
+  rows.innerHTML='<h3 style="text-align:center;color:#1565C0">'+numDigit(t)+' এর নামতা</h3>';
+  for(let r=1;r<=10;r++){
+    const d=document.createElement('div');
+    d.className='namta-row'; d.id='namta-row-'+r;
+    d.innerHTML='<span>'+numDigit(t)+' × '+numDigit(r)+' = '+numDigit(t*r)+'</span><span>🔊</span>';
+    d.onclick=()=>playNamtaRow(r);
+    rows.appendChild(d);
+  }
+}
+function playNamtaRow(r){
+  markPlaying(document.getElementById('namta-row-'+r));
+  playFile(namtaAudio(curTable,r), namtaSpoken(curTable,r));
+}
+async function playAllNamta(){
+  stopAll=false;
+  for(let r=1;r<=10;r++){
+    if(stopAll) break;
+    markPlaying(document.getElementById('namta-row-'+r));
+    await playFile(namtaAudio(curTable,r), namtaSpoken(curTable,r));
+  }
+}
+
+/* ---------- maths ---------- */
+let mathMode='add', mathQ=null, mathStars=0;
+function setMathMode(m){
+  mathMode=m;
+  document.getElementById('math-mode-add').style.opacity = m==='add'?'1':'0.55';
+  document.getElementById('math-mode-sub').style.opacity = m==='sub'?'1':'0.55';
+  newExamples(); newMathQuestion();
+}
+function randInt(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function makeExample(){
+  if(mathMode==='add'){
+    const a=randInt(1,9), b=randInt(1,10-a>0?10-a:1);
+    return {a,b,op:'add',ans:a+b};
+  }
+  const a=randInt(2,10), b=randInt(1,a);
+  return {a,b,op:'sub',ans:a-b};
+}
+function exSeq(ex){
+  return [
+    {src:numAudio(ex.a), text:numWord(ex.a)},
+    {src:quizAudio(ex.op==='add'?'jog':'biyog'), text:ex.op==='add'?'যোগ':'বিয়োগ'},
+    {src:numAudio(ex.b), text:numWord(ex.b)},
+    {src:quizAudio('saman'), text:'সমান'},
+    {src:numAudio(ex.ans), text:numWord(ex.ans)}
+  ];
+}
+function exText(ex){
+  return numDigit(ex.a)+' '+(ex.op==='add'?'+':'−')+' '+numDigit(ex.b)+' = '+numDigit(ex.ans);
+}
+function newExamples(){
+  const box=document.getElementById('math-examples');
+  box.innerHTML='';
+  for(let k=0;k<6;k++){
+    const ex=makeExample();
+    const d=document.createElement('div');
+    d.className='example';
+    d.innerHTML='<span>'+exText(ex)+'</span><span>🔊 শোনো</span>';
+    d.onclick=()=>{ markPlaying(d); playSeq(exSeq(ex)); };
+    box.appendChild(d);
+  }
+}
+function newMathQuestion(){
+  const ex=makeExample();
+  mathQ=ex;
+  document.getElementById('math-q').textContent=numDigit(ex.a)+' '+(ex.op==='add'?'+':'−')+' '+numDigit(ex.b)+' = ?';
+  document.getElementById('math-dots').innerHTML=dotsHTML(ex.a,'')+dotsHTML(ex.b,'blue');
+  const opts=new Set([ex.ans]);
+  while(opts.size<4){
+    const v=Math.max(0, ex.ans+randInt(-3,3));
+    if(v<=20) opts.add(v);
+  }
+  const ch=document.getElementById('math-choices');
+  ch.innerHTML='';
+  [...opts].sort(()=>Math.random()-0.5).forEach(v=>{
+    const b=document.createElement('button');
+    b.className='choice'; b.textContent=numDigit(v);
+    b.onclick=()=>mathAnswer(v,b);
+    ch.appendChild(b);
+  });
+}
+function speakMathQuestion(){
+  if(!mathQ) return;
+  playSeq([
+    {src:numAudio(mathQ.a), text:numWord(mathQ.a)},
+    {src:quizAudio(mathQ.op==='add'?'jog':'biyog'), text:mathQ.op==='add'?'যোগ':'বিয়োগ'},
+    {src:numAudio(mathQ.b), text:numWord(mathQ.b)},
+    {src:quizAudio('soman'), text:'সমান কত'}
+  ]);
+}
+async function mathAnswer(v,btn){
+  if(v===mathQ.ans){
+    btn.classList.add('right');
+    mathStars++;
+    document.getElementById('math-stars').textContent='⭐ '+toBn(mathStars);
+    await playSeq([
+      {src:quizAudio('thik'), text:'ঠিক হয়েছে!'},
+      {src:numAudio(mathQ.ans), text:numWord(mathQ.ans)}
+    ]);
+    setTimeout(newMathQuestion, 500);
+  }else{
+    btn.classList.add('wrong');
+    playFile(quizAudio('abar'),'আবার চেষ্টা করো');
+  }
+}
+
+/* ---------- items & colours ---------- */
+let curItem=0; // 0-9 fruits, 10-19 animals
+function allItems(){ return DATA.fruits.concat(DATA.animals); }
+function itemText(i){ const it=allItems()[i]; return it[0]+'। '+it[2]; }
+function showItem(i){
+  curItem=i;
+  const it=allItems()[i];
+  const st=document.getElementById('stage-items');
+  st.innerHTML='<div class="emoji">'+it[1]+'</div><div class="word">'+it[0]+'</div><div class="meaning">'+it[2]+'</div><div class="row"><button class="btn blue" onclick="replayItem()">🔊 আবার শোনো</button><button class="btn" onclick="nextItem()">পরেরটা ➡</button></div>';
+  const tiles=document.querySelectorAll('#grid-fruits .tile, #grid-animals .tile');
+  markPlaying(tiles[i]);
+}
+function playItem(i){
+  showItem(i);
+  playFile(itemAudio(i), itemText(i));
+}
+function replayItem(){ playFile(itemAudio(curItem), itemText(curItem)); }
+function nextItem(){ playItem((curItem+1)%20); }
+async function playAllItems(){
+  stopAll=false;
+  for(let i=0;i<20;i++){
+    if(stopAll) break;
+    showItem(i);
+    await playFile(itemAudio(i), itemText(i));
+  }
+}
+function buildItems(){
+  const gf=document.getElementById('grid-fruits'), ga=document.getElementById('grid-animals');
+  DATA.fruits.forEach((it,i)=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML=it[1]+'<small>'+it[0]+'</small>';
+    b.onclick=()=>playItem(i); gf.appendChild(b);
+  });
+  DATA.animals.forEach((it,i)=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML=it[1]+'<small>'+it[0]+'</small>';
+    b.onclick=()=>playItem(10+i); ga.appendChild(b);
+  });
+  showItem(0);
+}
+let curColour=0;
+function colourText(i){ const c=DATA.colours[i]; return c[0]+'। '+c[2]; }
+function showColour(i){
+  curColour=i;
+  const c=DATA.colours[i];
+  const st=document.getElementById('stage-colours');
+  st.innerHTML='<div class="emoji">'+c[1]+'</div><div class="word">'+c[0]+'</div><div class="meaning">'+c[2]+'</div><div class="row"><button class="btn blue" onclick="replayColour()">🔊 আবার শোনো</button><button class="btn" onclick="nextColour()">পরেরটা ➡</button></div>';
+  markPlaying(document.querySelectorAll('#grid-colours .tile')[i]);
+}
+function playColour(i){
+  showColour(i);
+  playFile(itemAudio(20+i), colourText(i));
+}
+function replayColour(){ playFile(itemAudio(20+curColour), colourText(curColour)); }
+function nextColour(){ playColour((curColour+1)%10); }
+async function playAllColours(){
+  stopAll=false;
+  for(let i=0;i<10;i++){
+    if(stopAll) break;
+    showColour(i);
+    await playFile(itemAudio(20+i), colourText(i));
+  }
+}
+function buildColours(){
+  const g=document.getElementById('grid-colours');
+  DATA.colours.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML=c[1]+'<small>'+c[0]+'</small>';
+    b.onclick=()=>playColour(i); g.appendChild(b);
+  });
+  showColour(0);
+}
+
+/* ---------- init ---------- */
+buildLetters(); buildNumbers(); buildRhymes(); buildNamta(); buildItems(); buildColours();
+setMathMode('add');
+</script>
+</body>
+</html>

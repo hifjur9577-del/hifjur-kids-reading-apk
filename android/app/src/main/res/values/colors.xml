@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App theme colours — match index.html (header gradient
+         #FF6B6B -> #FFA500, cream body #FFF7E6). -->
+    <color name="kids_coral">#FF6B6B</color>
+    <color name="kids_orange">#FF9800</color>
+    <color name="kids_amber">#FFB300</color>
+    <color name="kids_deep_orange">#E65100</color>
+    <color name="kids_cream">#FFF7E6</color>
+    <color name="kids_green">#4CAF50</color>
+    <color name="kids_blue">#2196F3</color>
+    <color name="kids_purple">#9C27B0</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>
