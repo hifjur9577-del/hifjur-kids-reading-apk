@@ -8,11 +8,19 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:"Noto Sans Bengali","SolaimanLipi","Siyam Rupali",sans-serif;background:#FFF7E6;color:#333;min-height:100vh}
 header{background:linear-gradient(135deg,#FF6B6B,#FFA500);color:#fff;text-align:center;padding:14px 10px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-header h1{font-size:26px}
-header p{font-size:14px;opacity:.95}
-nav{display:flex;overflow-x:auto;gap:6px;padding:8px;background:#fff;border-bottom:2px solid #FFE0B2;position:sticky;top:64px;z-index:40}
-nav button{flex:0 0 auto;border:none;border-radius:20px;padding:10px 16px;font-size:17px;font-weight:bold;font-family:inherit;background:#FFF3E0;color:#E65100;cursor:pointer}
+header h1{font-size:26px;line-height:1.2}
+header p{font-size:14px;line-height:1.3;opacity:.95}
+/* B5: header height is exactly 14+14 padding + 26*1.2 title + 14*1.3 subtitle
+   = 77.4px, so the sticky nav must sit at top:80px (was 64px, which hid the
+   top ~16px of the tab pills behind the header when scrolled). */
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px;background:#fff;border-bottom:2px solid #FFE0B2;position:sticky;top:80px;z-index:40;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:none;border-radius:20px;padding:9px 13px;font-size:16px;font-weight:bold;font-family:inherit;background:#FFF3E0;color:#E65100;cursor:pointer}
 nav button.active{background:#FF6B6B;color:#fff}
+/* B6: arrow cue at the right edge of the tab bar — taps scroll the bar right;
+   hidden once the bar is scrolled to the end (see tab-hint JS). */
+.tab-hint{position:sticky;right:0;flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#FF6B6B;color:#fff;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);margin-left:2px;z-index:41}
+.tab-hint.hidden{display:none}
 main{padding:12px;max-width:900px;margin:0 auto}
 section{display:none}
 section.active{display:block}
@@ -34,6 +42,7 @@ h2{font-size:22px;color:#D84315;margin:8px 0;text-align:center}
 .stage .meaning{font-size:20px;color:#555;margin-top:6px}
 .stage .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px auto;max-width:520px}
+.dots-note{text-align:center;font-size:18px;font-weight:bold;color:#D84315;margin:4px 0 10px}
 .dot{width:16px;height:16px;border-radius:50%;background:#FF5722;display:inline-block}
 .dot.blue{background:#2196F3}
 .rhyme-title{width:100%;text-align:left;background:#fff;border:3px solid #CE93D8;border-radius:14px;padding:14px;font-size:20px;font-weight:bold;cursor:pointer;margin:6px 0;font-family:inherit;color:#6A1B9A}
@@ -66,6 +75,8 @@ footer{text-align:center;color:#999;font-size:13px;padding:18px}
 <button data-tab="maths">অংক</button>
 <button data-tab="items">ফল ও প্রাণী</button>
 <button data-tab="colours">রঙ</button>
+<button data-tab="abcd">ABCD</button>
+<span class="tab-hint" id="tab-hint" title="আরও আছে ➡">›</span>
 </nav>
 <main>
 <section id="sec-swar" class="active"><h2>🔤 স্বরবর্ণ</h2><div class="playall"><button class="btn" onclick="playAllLetters('swar')">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-swar"></div><div class="grid" id="grid-swar"></div><div class="quiz-panel"><h3>🎧 শোনো আর খুঁজে বের করো</h3><p>কোন অক্ষরটি শুনলে? সঠিক অক্ষরে চাপ দাও!</p><div class="stars" id="find-stars-swar">⭐ ০</div><button class="btn blue" onclick="findQuizStart('swar')">▶ শোনো</button><div class="grid" id="find-grid-swar" style="margin-top:12px"></div></div></section>
@@ -76,10 +87,11 @@ footer{text-align:center;color:#999;font-size:13px;padding:18px}
 <section id="sec-maths"><h2>➕➖ অংক</h2><div class="playall"><button class="btn orange" id="math-mode-add" onclick="setMathMode('add')">➕ যোগ</button><button class="btn purple" id="math-mode-sub" onclick="setMathMode('sub')">➖ বিয়োগ</button></div><h3 style="text-align:center;margin-top:10px">✏️ অনুশীলন — উদাহরণে চাপ দিলে শোনা যাবে</h3><div id="math-examples"></div><div class="playall"><button class="btn blue" onclick="newExamples()">🔄 নতুন উদাহরণ</button></div><div class="math-box"><h3>🧮 কুইজ — সঠিক উত্তর খুঁজে বের করো!</h3><div class="stars" id="math-stars">⭐ ০</div><div class="math-q" id="math-q">?</div><div class="dots" id="math-dots"></div><div class="playall"><button class="btn blue" onclick="speakMathQuestion()">🔊 প্রশ্ন শোনো</button></div><div class="choices" id="math-choices"></div><div class="playall"><button class="btn" onclick="newMathQuestion()">🔄 নতুন প্রশ্ন</button></div></div></section>
 <section id="sec-items"><h2>🍎 ফল ও প্রাণী</h2><div class="playall"><button class="btn" onclick="playAllItems()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-items"></div><h3 style="text-align:center;color:#D84315">🍎 ফল</h3><div class="grid" id="grid-fruits"></div><h3 style="text-align:center;color:#D84315">🐄 প্রাণী</h3><div class="grid" id="grid-animals"></div></section>
 <section id="sec-colours"><h2>🎨 রঙ</h2><div class="playall"><button class="btn" onclick="playAllColours()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-colours"></div><div class="grid" id="grid-colours"></div></section>
+<section id="sec-abcd"><h2>🔤 ABCD</h2><div class="playall"><button class="btn" onclick="playAllAbcd()">▶ সব শোনো</button><button class="btn stop" onclick="stopPlayback()">⏹ থামো</button></div><div class="stage" id="stage-abcd"></div><div class="grid" id="grid-abcd"></div><div class="quiz-panel"><h3>🎧 শোনো আর খুঁজে বের করো</h3><p>কোন অক্ষরটি শুনলে? সঠিক অক্ষরে চাপ দাও!</p><div class="stars" id="find-stars-abcd">⭐ ০</div><button class="btn blue" onclick="findQuizStart('abcd')">▶ শোনো</button><div class="grid" id="find-grid-abcd" style="margin-top:12px"></div></div></section>
 </main>
 <footer>হিফজুর কিডস রিডিং • সব অডিও আসল বাংলা কণ্ঠে • ইন্টারনেট ছাড়াই চলে</footer>
 <script>
-const DATA = {"swar": [["অ", "অজগর", "🐍", "অজগর একটি লম্বা সাপ।"], ["আ", "আম", "🥭", "আম একটি মিষ্টি ফল।"], ["ই", "ইঁদুর", "🐭", "ইঁদুর ছোট একটি প্রাণী।"], ["ঈ", "ঈগল", "🦅", "ঈগল আকাশে উড়ে।"], ["উ", "উট", "🐪", "উট মরুভূমির প্রাণী।"], ["ঊ", "ঊষা", "🌅", "ঊষা ভোরের আলো।"], ["ঋ", "ঋষি", "🧘", "ঋষি ধ্যান করেন।"], ["এ", "একতারা", "🎶", "একতারা একটি বাদ্যযন্ত্র।"], ["ঐ", "ঐরাবত", "🐘", "ঐরাবত একটি সাদা হাতি।"], ["ও", "ওল", "🍠", "ওল একটি সবজি।"], ["ঔ", "ঔষধ", "💊", "ঔষধ খেলে অসুখ সারে।"]], "byanjan": [["ক", "কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["খ", "খরগোশ", "🐰", "খরগোশ লাফিয়ে চলে।"], ["গ", "গরু", "🐄", "গরু দুধ দেয়।"], ["ঘ", "ঘড়ি", "🕐", "ঘড়ি সময় দেখায়।"], ["ঙ", "সঙ", "🤡", "সঙ সেজে সবাই হাসে।"], ["চ", "চাঁদ", "🌙", "চাঁদ রাতে ওঠে।"], ["ছ", "ছাতা", "☂️", "ছাতা বৃষ্টি থেকে বাঁচায়।"], ["জ", "জাহাজ", "🚢", "জাহাজ সমুদ্রে চলে।"], ["ঝ", "ঝরনা", "💦", "ঝরনা পাহাড় থেকে নামে।"], ["ঞ", "মিঞা", "👳", "মিঞা একজন ভালো মানুষ।"], ["ট", "টমেটো", "🍅", "টমেটো একটি সবজি।"], ["ঠ", "ঠোঁট", "👄", "ঠোঁট দিয়ে কথা বলি।"], ["ড", "ডিম", "🥚", "ডিম থেকে বাচ্চা হয়।"], ["ঢ", "ঢোল", "🥁", "ঢোল বাজিয়ে গান হয়।"], ["ণ", "বীণা", "🎻", "বীণা একটি বাদ্যযন্ত্র।"], ["ত", "তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["থ", "থালা", "🍽️", "থালায় ভাত খাই।"], ["দ", "দরজা", "🚪", "দরজা দিয়ে ঘরে ঢুকি।"], ["ধ", "ধান", "🌾", "ধান থেকে চাল হয়।"], ["ন", "নৌকা", "⛵", "নৌকা নদীতে চলে।"], ["প", "পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["ফ", "ফুল", "🌸", "ফুল সুন্দর আর সুগন্ধি।"], ["ব", "বই", "📖", "বই পড়ে জ্ঞান বাড়ে।"], ["ভ", "ভালুক", "🐻", "ভালুক বনের প্রাণী।"], ["ম", "মাছ", "🐟", "মাছ পানিতে থাকে।"], ["য", "যব", "🌿", "যব একটি ফসল।"], ["র", "রাজা", "👑", "রাজা দেশ চালান।"], ["ল", "লেবু", "🍋", "লেবু টক ফল।"], ["শ", "শাপলা", "🪷", "শাপলা বাংলাদেশের জাতীয় ফুল।"], ["ষ", "ষাঁড়", "🐂", "ষাঁড় শক্তিশালী প্রাণী।"], ["স", "সূর্য", "☀️", "সূর্য দিনে আলো দেয়।"], ["হ", "হাতি", "🐘", "হাতি বড় প্রাণী।"], ["ড়", "গাড়ি", "🚗", "গাড়িতে চড়ে যাই।"], ["ঢ়", "আষাঢ়", "🌧️", "আষাঢ় বর্ষার মাস।"], ["য়", "ময়ূর", "🦚", "ময়ূর সুন্দর পাখি।"]], "nums": [[1, "১", "এক"], [2, "২", "দুই"], [3, "৩", "তিন"], [4, "৪", "চার"], [5, "৫", "পাঁচ"], [6, "৬", "ছয়"], [7, "৭", "সাত"], [8, "৮", "আট"], [9, "৯", "নয়"], [10, "১০", "দশ"], [11, "১১", "এগারো"], [12, "১২", "বারো"], [13, "১৩", "তেরো"], [14, "১৪", "চৌদ্দ"], [15, "১৫", "পনেরো"], [16, "১৬", "ষোলো"], [17, "১৭", "সতেরো"], [18, "১৮", "আঠারো"], [19, "১৯", "ঊনিশ"], [20, "২০", "বিশ"], [21, "২১", "একুশ"], [22, "২২", "বাইশ"], [23, "২৩", "তেইশ"], [24, "২৪", "চব্বিশ"], [25, "২৫", "পঁচিশ"], [26, "২৬", "ছাব্বিশ"], [27, "২৭", "সাতাশ"], [28, "২৮", "আঠাশ"], [29, "২৯", "ঊনত্রিশ"], [30, "৩০", "তিরিশ"], [31, "৩১", "একত্রিশ"], [32, "৩২", "বত্রিশ"], [33, "৩৩", "তেত্রিশ"], [34, "৩৪", "চৌত্রিশ"], [35, "৩৫", "পঁয়ত্রিশ"], [36, "৩৬", "ছত্রিশ"], [37, "৩৭", "সাঁইত্রিশ"], [38, "৩৮", "আটত্রিশ"], [39, "৩৯", "ঊনচল্লিশ"], [40, "৪০", "চল্লিশ"], [41, "৪১", "একচল্লিশ"], [42, "৪২", "বিয়াল্লিশ"], [43, "৪৩", "তেতাল্লিশ"], [44, "৪৪", "চুয়াল্লিশ"], [45, "৪৫", "পঁয়তাল্লিশ"], [46, "৪৬", "ছেচল্লিশ"], [47, "৪৭", "সাতচল্লিশ"], [48, "৪৮", "আটচল্লিশ"], [49, "৪৯", "ঊনপঞ্চাশ"], [50, "৫০", "পঞ্চাশ"], [51, "৫১", "একান্ন"], [52, "৫২", "বাহান্ন"], [53, "৫৩", "তিপ্পান্ন"], [54, "৫৪", "চুয়ান্ন"], [55, "৫৫", "পঞ্চান্ন"], [56, "৫৬", "ছাপ্পান্ন"], [57, "৫৭", "সাতান্ন"], [58, "৫৮", "আটান্ন"], [59, "৫৯", "ঊনষাট"], [60, "৬০", "ষাট"], [61, "৬১", "একষট্টি"], [62, "৬২", "বাষট্টি"], [63, "৬৩", "তেষট্টি"], [64, "৬৪", "চৌষট্টি"], [65, "৬৫", "পঁয়ষট্টি"], [66, "৬৬", "ছেষট্টি"], [67, "৬৭", "সাতষট্টি"], [68, "৬৮", "আটষট্টি"], [69, "৬৯", "ঊনসত্তর"], [70, "৭০", "সত্তর"], [71, "৭১", "একাত্তর"], [72, "৭২", "বাহাত্তর"], [73, "৭৩", "তিয়াত্তর"], [74, "৭৪", "চুয়াত্তর"], [75, "৭৫", "পঁচাত্তর"], [76, "৭৬", "ছিয়াত্তর"], [77, "৭৭", "সাতাত্তর"], [78, "৭৮", "আটাত্তর"], [79, "৭৯", "ঊনআশি"], [80, "৮০", "আশি"], [81, "৮১", "একাশি"], [82, "৮২", "বিরাশি"], [83, "৮৩", "তিরাশি"], [84, "৮৪", "চুরাশি"], [85, "৮৫", "পঁচাশি"], [86, "৮৬", "ছিয়াশি"], [87, "৮৭", "সাতাশি"], [88, "৮৮", "আটাশি"], [89, "৮৯", "ঊননব্বই"], [90, "৯০", "নব্বই"], [91, "৯১", "একানব্বই"], [92, "৯২", "বিরানব্বই"], [93, "৯৩", "তিরানব্বই"], [94, "৯৪", "চুরানব্বই"], [95, "৯৫", "পঁচানব্বই"], [96, "৯৬", "ছিয়ানব্বই"], [97, "৯৭", "সাতানব্বই"], [98, "৯৮", "আটানব্বই"], [99, "৯৯", "নিরানব্বই"], [100, "১০০", "একশো"]], "rhymes": [{"title": "আয় আয় চাঁদ মামা", "lines": ["আয় আয় চাঁদ মামা", "টিপ দিয়ে যা", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা", "ধান ভানলে কুঁড়ো দেব", "মাছ কাটলে মুড়ো দেব", "কালো গাইয়ের দুধ দেব", "দুধ খাবার বাটি দেব", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা"]}, {"title": "আতা গাছে তোতা পাখি", "lines": ["আতা গাছে তোতা পাখি", "ডালিম গাছে মৌ", "এত ডাকি তবু কথা", "কও না কেন বৌ"]}, {"title": "হাট্টিমা টিম টিম", "lines": ["হাট্টিমা টিম টিম", "তারা মাঠে পাড়ে ডিম", "তাদের খাড়া দুটো শিং", "তারা হাট্টিমা টিম টিম"]}, {"title": "বৃষ্টি পড়ে টাপুর টুপুর", "lines": ["বৃষ্টি পড়ে টাপুর টুপুর", "নদে এল বান", "শিব ঠাকুরের বিয়ে হল", "তিন কন্যে দান", "এক কন্যে রাঁধেন বাড়েন", "এক কন্যে খান", "এক কন্যে না খেয়ে", "বাপের বাড়ি যান"]}, {"title": "চাঁদ উঠেছে ফুল ফুটেছে", "lines": ["চাঁদ উঠেছে", "ফুল ফুটেছে", "কদম তলায় কে", "হাতি নাচছে", "ঘোড়া নাচছে", "সোনামণির বে"]}, {"title": "আম পাতা জোড়া জোড়া", "lines": ["আম পাতা জোড়া জোড়া", "মারব চাবুক চড়ব ঘোড়া", "ওরে বুবু সরে দাঁড়া", "আসছে আমার পাগলা ঘোড়া", "পাগলা ঘোড়া খেপেছে", "চাবুক ছুঁড়ে মেরেছে"]}, {"title": "আগডুম বাগডুম", "lines": ["আগডুম বাগডুম", "ঘোড়াডুম সাজে", "ঢাক ঢোল ঝাঁঝর বাজে", "বাজতে বাজতে চলল ঢুলি", "ঢুলি গেল কমলাফুলি"]}, {"title": "বাবুরাম সাপুড়ে", "lines": ["বাবুরাম সাপুড়ে", "কোথা যাস বাপুরে", "আয় বাবা দেখে যা", "দুটো সাপ রেখে যা", "যে সাপের চোখ নেই", "শিং নেই নখ নেই", "ছোটে না কি হাঁটে না", "কাউকে যে কাটে না", "করে না কো ফোঁস ফাঁস", "মারে নাকো ঢুঁস ঢাঁস", "নেই কোনো উৎপাত", "খায় শুধু দুধ ভাত", "সেই সাপ জ্যান্ত", "গোটা দুই আনতো", "তেড়ে মেরে ডান্ডা", "করে দিই ঠান্ডা"]}, {"title": "ঘুমপাড়ানি মাসি পিসি", "lines": ["ঘুমপাড়ানি মাসি পিসি", "মোদের বাড়ি এসো", "খাট নাই পালং নাই", "চোখ পেতে বসো", "বাটা ভরা পান দেব", "গাল ভরে খেয়ো", "খোকার চোখে ঘুম নাই", "ঘুম দিয়ে যেয়ো"]}, {"title": "আয় বৃষ্টি ঝেঁপে", "lines": ["আয় বৃষ্টি ঝেঁপে", "ধান দেব মেপে", "লেবুর পাতা করমচা", "যা বৃষ্টি ঝরে যা"]}], "fruits": [["আম", "🥭", "আম একটি মিষ্টি ফল।"], ["কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["আপেল", "🍎", "আপেল লাল আর মিষ্টি।"], ["কমলা", "🍊", "কমলা একটি রসালো ফল।"], ["আঙুর", "🍇", "আঙুর ছোট ছোট গোল ফল।"], ["পেঁপে", "🍈", "পেঁপে খেলে শরীর ভালো থাকে।"], ["লিচু", "🍒", "লিচু লাল আর মিষ্টি ফল।"], ["কাঁঠাল", "🍈", "কাঁঠাল বাংলাদেশের জাতীয় ফল।"], ["তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["নারকেল", "🥥", "নারকেলের পানি মিষ্টি।"]], "animals": [["গরু", "🐄", "গরু দুধ দেয়।"], ["ছাগল", "🐐", "ছাগল ঘাস খায়।"], ["কুকুর", "🐶", "কুকুর বাড়ি পাহারা দেয়।"], ["বিড়াল", "🐱", "বিড়াল দুধ খেতে ভালোবাসে।"], ["হাতি", "🐘", "হাতি বড় প্রাণী।"], ["বাঘ", "🐯", "বাঘ বনের রাজা।"], ["সিংহ", "🦁", "সিংহ গর্জন করে।"], ["পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["মাছ", "🐟", "মাছ পানিতে থাকে।"], ["ঘোড়া", "🐴", "ঘোড়া দৌড়ে চলে।"]], "colours": [["লাল", "🔴", "লাল রং টকটকে।"], ["নীল", "🔵", "নীল রং আকাশের মতো।"], ["সবুজ", "🟢", "সবুজ রং গাছের পাতার মতো।"], ["হলুদ", "🟡", "হলুদ রং সূর্যের মতো।"], ["কমলা", "🟠", "কমলা রং কমলা ফলের মতো।"], ["গোলাপি", "🌸", "গোলাপি রং ফুলের মতো।"], ["বেগুনি", "🟣", "বেগুনি রং সুন্দর।"], ["সাদা", "⚪", "সাদা রং দুধের মতো।"], ["কালো", "⚫", "কালো রং রাতের মতো।"], ["বাদামি", "🟤", "বাদামি রং মাটির মতো।"]], "multSuffix": {"1": "একে", "2": "দুয়ে", "3": "তিনে", "4": "চারে", "5": "পাঁচে", "6": "ছয়ে", "7": "সাতে", "8": "আটে", "9": "নয়ে", "10": "দশে"}, "numWord": {"1": "এক", "2": "দুই", "3": "তিন", "4": "চার", "5": "পাঁচ", "6": "ছয়", "7": "সাত", "8": "আট", "9": "নয়", "10": "দশ", "11": "এগারো", "12": "বারো", "13": "তেরো", "14": "চৌদ্দ", "15": "পনেরো", "16": "ষোলো", "17": "সতেরো", "18": "আঠারো", "19": "ঊনিশ", "20": "বিশ", "21": "একুশ", "22": "বাইশ", "23": "তেইশ", "24": "চব্বিশ", "25": "পঁচিশ", "26": "ছাব্বিশ", "27": "সাতাশ", "28": "আঠাশ", "29": "ঊনত্রিশ", "30": "তিরিশ", "31": "একত্রিশ", "32": "বত্রিশ", "33": "তেত্রিশ", "34": "চৌত্রিশ", "35": "পঁয়ত্রিশ", "36": "ছত্রিশ", "37": "সাঁইত্রিশ", "38": "আটত্রিশ", "39": "ঊনচল্লিশ", "40": "চল্লিশ", "41": "একচল্লিশ", "42": "বিয়াল্লিশ", "43": "তেতাল্লিশ", "44": "চুয়াল্লিশ", "45": "পঁয়তাল্লিশ", "46": "ছেচল্লিশ", "47": "সাতচল্লিশ", "48": "আটচল্লিশ", "49": "ঊনপঞ্চাশ", "50": "পঞ্চাশ", "51": "একান্ন", "52": "বাহান্ন", "53": "তিপ্পান্ন", "54": "চুয়ান্ন", "55": "পঞ্চান্ন", "56": "ছাপ্পান্ন", "57": "সাতান্ন", "58": "আটান্ন", "59": "ঊনষাট", "60": "ষাট", "61": "একষট্টি", "62": "বাষট্টি", "63": "তেষট্টি", "64": "চৌষট্টি", "65": "পঁয়ষট্টি", "66": "ছেষট্টি", "67": "সাতষট্টি", "68": "আটষট্টি", "69": "ঊনসত্তর", "70": "সত্তর", "71": "একাত্তর", "72": "বাহাত্তর", "73": "তিয়াত্তর", "74": "চুয়াত্তর", "75": "পঁচাত্তর", "76": "ছিয়াত্তর", "77": "সাতাত্তর", "78": "আটাত্তর", "79": "ঊনআশি", "80": "আশি", "81": "একাশি", "82": "বিরাশি", "83": "তিরাশি", "84": "চুরাশি", "85": "পঁচাশি", "86": "ছিয়াশি", "87": "সাতাশি", "88": "আটাশি", "89": "ঊননব্বই", "90": "নব্বই", "91": "একানব্বই", "92": "বিরানব্বই", "93": "তিরানব্বই", "94": "চুরানব্বই", "95": "পঁচানব্বই", "96": "ছিয়ানব্বই", "97": "সাতানব্বই", "98": "আটানব্বই", "99": "নিরানব্বই", "100": "একশো"}, "numDigit": {"1": "১", "2": "২", "3": "৩", "4": "৪", "5": "৫", "6": "৬", "7": "৭", "8": "৮", "9": "৯", "10": "১০", "11": "১১", "12": "১২", "13": "১৩", "14": "১৪", "15": "১৫", "16": "১৬", "17": "১৭", "18": "১৮", "19": "১৯", "20": "২০", "21": "২১", "22": "২২", "23": "২৩", "24": "২৪", "25": "২৫", "26": "২৬", "27": "২৭", "28": "২৮", "29": "২৯", "30": "৩০", "31": "৩১", "32": "৩২", "33": "৩৩", "34": "৩৪", "35": "৩৫", "36": "৩৬", "37": "৩৭", "38": "৩৮", "39": "৩৯", "40": "৪০", "41": "৪১", "42": "৪২", "43": "৪৩", "44": "৪৪", "45": "৪৫", "46": "৪৬", "47": "৪৭", "48": "৪৮", "49": "৪৯", "50": "৫০", "51": "৫১", "52": "৫২", "53": "৫৩", "54": "৫৪", "55": "৫৫", "56": "৫৬", "57": "৫৭", "58": "৫৮", "59": "৫৯", "60": "৬০", "61": "৬১", "62": "৬২", "63": "৬৩", "64": "৬৪", "65": "৬৫", "66": "৬৬", "67": "৬৭", "68": "৬৮", "69": "৬৯", "70": "৭০", "71": "৭১", "72": "৭২", "73": "৭৩", "74": "৭৪", "75": "৭৫", "76": "৭৬", "77": "৭৭", "78": "৭৮", "79": "৭৯", "80": "৮০", "81": "৮১", "82": "৮২", "83": "৮৩", "84": "৮৪", "85": "৮৫", "86": "৮৬", "87": "৮৭", "88": "৮৮", "89": "৮৯", "90": "৯০", "91": "৯১", "92": "৯২", "93": "৯৩", "94": "৯৪", "95": "৯৫", "96": "৯৬", "97": "৯৭", "98": "৯৮", "99": "৯৯", "100": "১০০"}};
+const DATA = {"swar": [["অ", "অজগর", "🐍", "অজগর একটি লম্বা সাপ।"], ["আ", "আম", "🥭", "আম একটি মিষ্টি ফল।"], ["ই", "ইঁদুর", "🐭", "ইঁদুর ছোট একটি প্রাণী।"], ["ঈ", "ঈগল", "🦅", "ঈগল আকাশে উড়ে।"], ["উ", "উট", "🐪", "উট মরুভূমির প্রাণী।"], ["ঊ", "ঊষা", "🌅", "ঊষা ভোরের আলো।"], ["ঋ", "ঋষি", "🧘", "ঋষি ধ্যান করেন।"], ["এ", "একতারা", "🎶", "একতারা একটি বাদ্যযন্ত্র।"], ["ঐ", "ঐরাবত", "🐘", "ঐরাবত একটি সাদা হাতি।"], ["ও", "ওল", "🍠", "ওল একটি সবজি।"], ["ঔ", "ঔষধ", "💊", "ঔষধ খেলে অসুখ সারে।"]], "byanjan": [["ক", "কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["খ", "খরগোশ", "🐰", "খরগোশ লাফিয়ে চলে।"], ["গ", "গরু", "🐄", "গরু দুধ দেয়।"], ["ঘ", "ঘড়ি", "🕐", "ঘড়ি সময় দেখায়।"], ["ঙ", "সঙ", "🤡", "সঙ সেজে সবাই হাসে।"], ["চ", "চাঁদ", "🌙", "চাঁদ রাতে ওঠে।"], ["ছ", "ছাতা", "☂️", "ছাতা বৃষ্টি থেকে বাঁচায়।"], ["জ", "জাহাজ", "🚢", "জাহাজ সমুদ্রে চলে।"], ["ঝ", "ঝরনা", "💦", "ঝরনা পাহাড় থেকে নামে।"], ["ঞ", "মিঞা", "👳", "মিঞা একজন ভালো মানুষ।"], ["ট", "টমেটো", "🍅", "টমেটো একটি সবজি।"], ["ঠ", "ঠোঁট", "👄", "ঠোঁট দিয়ে কথা বলি।"], ["ড", "ডিম", "🥚", "ডিম থেকে বাচ্চা হয়।"], ["ঢ", "ঢোল", "🥁", "ঢোল বাজিয়ে গান হয়।"], ["ণ", "বীণা", "🎻", "বীণা একটি বাদ্যযন্ত্র।"], ["ত", "তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["থ", "থালা", "🍽️", "থালায় ভাত খাই।"], ["দ", "দরজা", "🚪", "দরজা দিয়ে ঘরে ঢুকি।"], ["ধ", "ধান", "🌾", "ধান থেকে চাল হয়।"], ["ন", "নৌকা", "⛵", "নৌকা নদীতে চলে।"], ["প", "পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["ফ", "ফুল", "🌸", "ফুল সুন্দর আর সুগন্ধি।"], ["ব", "বই", "📖", "বই পড়ে জ্ঞান বাড়ে।"], ["ভ", "ভালুক", "🐻", "ভালুক বনের প্রাণী।"], ["ম", "মাছ", "🐟", "মাছ পানিতে থাকে।"], ["য", "যব", "🌿", "যব একটি ফসল।"], ["র", "রাজা", "👑", "রাজা দেশ চালান।"], ["ল", "লেবু", "🍋", "লেবু টক ফল।"], ["শ", "শাপলা", "🪷", "শাপলা বাংলাদেশের জাতীয় ফুল।"], ["ষ", "ষাঁড়", "🐂", "ষাঁড় শক্তিশালী প্রাণী।"], ["স", "সূর্য", "☀️", "সূর্য দিনে আলো দেয়।"], ["হ", "হাতি", "🐘", "হাতি বড় প্রাণী।"], ["ড়", "গাড়ি", "🚗", "গাড়িতে চড়ে যাই।"], ["ঢ়", "আষাঢ়", "🌧️", "আষাঢ় বর্ষার মাস।"], ["য়", "ময়ূর", "🦚", "ময়ূর সুন্দর পাখি।"]], "nums": [[0, "০", "শূন্য"], [1, "১", "এক"], [2, "২", "দুই"], [3, "৩", "তিন"], [4, "৪", "চার"], [5, "৫", "পাঁচ"], [6, "৬", "ছয়"], [7, "৭", "সাত"], [8, "৮", "আট"], [9, "৯", "নয়"], [10, "১০", "দশ"], [11, "১১", "এগারো"], [12, "১২", "বারো"], [13, "১৩", "তেরো"], [14, "১৪", "চৌদ্দ"], [15, "১৫", "পনেরো"], [16, "১৬", "ষোলো"], [17, "১৭", "সতেরো"], [18, "১৮", "আঠারো"], [19, "১৯", "ঊনিশ"], [20, "২০", "বিশ"], [21, "২১", "একুশ"], [22, "২২", "বাইশ"], [23, "২৩", "তেইশ"], [24, "২৪", "চব্বিশ"], [25, "২৫", "পঁচিশ"], [26, "২৬", "ছাব্বিশ"], [27, "২৭", "সাতাশ"], [28, "২৮", "আঠাশ"], [29, "২৯", "ঊনত্রিশ"], [30, "৩০", "তিরিশ"], [31, "৩১", "একত্রিশ"], [32, "৩২", "বত্রিশ"], [33, "৩৩", "তেত্রিশ"], [34, "৩৪", "চৌত্রিশ"], [35, "৩৫", "পঁয়ত্রিশ"], [36, "৩৬", "ছত্রিশ"], [37, "৩৭", "সাঁইত্রিশ"], [38, "৩৮", "আটত্রিশ"], [39, "৩৯", "ঊনচল্লিশ"], [40, "৪০", "চল্লিশ"], [41, "৪১", "একচল্লিশ"], [42, "৪২", "বিয়াল্লিশ"], [43, "৪৩", "তেতাল্লিশ"], [44, "৪৪", "চুয়াল্লিশ"], [45, "৪৫", "পঁয়তাল্লিশ"], [46, "৪৬", "ছেচল্লিশ"], [47, "৪৭", "সাতচল্লিশ"], [48, "৪৮", "আটচল্লিশ"], [49, "৪৯", "ঊনপঞ্চাশ"], [50, "৫০", "পঞ্চাশ"], [51, "৫১", "একান্ন"], [52, "৫২", "বাহান্ন"], [53, "৫৩", "তিপ্পান্ন"], [54, "৫৪", "চুয়ান্ন"], [55, "৫৫", "পঞ্চান্ন"], [56, "৫৬", "ছাপ্পান্ন"], [57, "৫৭", "সাতান্ন"], [58, "৫৮", "আটান্ন"], [59, "৫৯", "ঊনষাট"], [60, "৬০", "ষাট"], [61, "৬১", "একষট্টি"], [62, "৬২", "বাষট্টি"], [63, "৬৩", "তেষট্টি"], [64, "৬৪", "চৌষট্টি"], [65, "৬৫", "পঁয়ষট্টি"], [66, "৬৬", "ছেষট্টি"], [67, "৬৭", "সাতষট্টি"], [68, "৬৮", "আটষট্টি"], [69, "৬৯", "ঊনসত্তর"], [70, "৭০", "সত্তর"], [71, "৭১", "একাত্তর"], [72, "৭২", "বাহাত্তর"], [73, "৭৩", "তিয়াত্তর"], [74, "৭৪", "চুয়াত্তর"], [75, "৭৫", "পঁচাত্তর"], [76, "৭৬", "ছিয়াত্তর"], [77, "৭৭", "সাতাত্তর"], [78, "৭৮", "আটাত্তর"], [79, "৭৯", "ঊনআশি"], [80, "৮০", "আশি"], [81, "৮১", "একাশি"], [82, "৮২", "বিরাশি"], [83, "৮৩", "তিরাশি"], [84, "৮৪", "চুরাশি"], [85, "৮৫", "পঁচাশি"], [86, "৮৬", "ছিয়াশি"], [87, "৮৭", "সাতাশি"], [88, "৮৮", "আটাশি"], [89, "৮৯", "ঊননব্বই"], [90, "৯০", "নব্বই"], [91, "৯১", "একানব্বই"], [92, "৯২", "বিরানব্বই"], [93, "৯৩", "তিরানব্বই"], [94, "৯৪", "চুরানব্বই"], [95, "৯৫", "পঁচানব্বই"], [96, "৯৬", "ছিয়ানব্বই"], [97, "৯৭", "সাতানব্বই"], [98, "৯৮", "আটানব্বই"], [99, "৯৯", "নিরানব্বই"], [100, "১০০", "একশো"]], "rhymes": [{"title": "আয় আয় চাঁদ মামা", "lines": ["আয় আয় চাঁদ মামা", "টিপ দিয়ে যা", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা", "ধান ভানলে কুঁড়ো দেব", "মাছ কাটলে মুড়ো দেব", "কালো গাইয়ের দুধ দেব", "দুধ খাবার বাটি দেব", "চাঁদের কপালে চাঁদ", "টিপ দিয়ে যা"]}, {"title": "আতা গাছে তোতা পাখি", "lines": ["আতা গাছে তোতা পাখি", "ডালিম গাছে মৌ", "এত ডাকি তবু কথা", "কও না কেন বৌ"]}, {"title": "হাট্টিমা টিম টিম", "lines": ["হাট্টিমা টিম টিম", "তারা মাঠে পাড়ে ডিম", "তাদের খাড়া দুটো শিং", "তারা হাট্টিমা টিম টিম"]}, {"title": "বৃষ্টি পড়ে টাপুর টুপুর", "lines": ["বৃষ্টি পড়ে টাপুর টুপুর", "নদে এল বান", "শিব ঠাকুরের বিয়ে হল", "তিন কন্যে দান", "এক কন্যে রাঁধেন বাড়েন", "এক কন্যে খান", "এক কন্যে না খেয়ে", "বাপের বাড়ি যান"]}, {"title": "চাঁদ উঠেছে ফুল ফুটেছে", "lines": ["চাঁদ উঠেছে", "ফুল ফুটেছে", "কদম তলায় কে", "হাতি নাচছে", "ঘোড়া নাচছে", "সোনামণির বে"]}, {"title": "আম পাতা জোড়া জোড়া", "lines": ["আম পাতা জোড়া জোড়া", "মারব চাবুক চড়ব ঘোড়া", "ওরে বুবু সরে দাঁড়া", "আসছে আমার পাগলা ঘোড়া", "পাগলা ঘোড়া খেপেছে", "চাবুক ছুঁড়ে মেরেছে"]}, {"title": "আগডুম বাগডুম", "lines": ["আগডুম বাগডুম", "ঘোড়াডুম সাজে", "ঢাক ঢোল ঝাঁঝর বাজে", "বাজতে বাজতে চলল ঢুলি", "ঢুলি গেল কমলাফুলি"]}, {"title": "বাবুরাম সাপুড়ে", "lines": ["বাবুরাম সাপুড়ে", "কোথা যাস বাপুরে", "আয় বাবা দেখে যা", "দুটো সাপ রেখে যা", "যে সাপের চোখ নেই", "শিং নেই নখ নেই", "ছোটে না কি হাঁটে না", "কাউকে যে কাটে না", "করে না কো ফোঁস ফাঁস", "মারে নাকো ঢুঁস ঢাঁস", "নেই কোনো উৎপাত", "খায় শুধু দুধ ভাত", "সেই সাপ জ্যান্ত", "গোটা দুই আনতো", "তেড়ে মেরে ডান্ডা", "করে দিই ঠান্ডা"]}, {"title": "ঘুমপাড়ানি মাসি পিসি", "lines": ["ঘুমপাড়ানি মাসি পিসি", "মোদের বাড়ি এসো", "খাট নাই পালং নাই", "চোখ পেতে বসো", "বাটা ভরা পান দেব", "গাল ভরে খেয়ো", "খোকার চোখে ঘুম নাই", "ঘুম দিয়ে যেয়ো"]}, {"title": "আয় বৃষ্টি ঝেঁপে", "lines": ["আয় বৃষ্টি ঝেঁপে", "ধান দেব মেপে", "লেবুর পাতা করমচা", "যা বৃষ্টি ঝরে যা"]}], "fruits": [["আম", "🥭", "আম একটি মিষ্টি ফল।"], ["কলা", "🍌", "কলা একটি মিষ্টি ফল।"], ["আপেল", "🍎", "আপেল লাল আর মিষ্টি।"], ["কমলা", "🍊", "কমলা একটি রসালো ফল।"], ["আঙুর", "🍇", "আঙুর ছোট ছোট গোল ফল।"], ["পেঁপে", "🍈", "পেঁপে খেলে শরীর ভালো থাকে।"], ["লিচু", "🍒", "লিচু লাল আর মিষ্টি ফল।"], ["কাঁঠাল", "🍈", "কাঁঠাল বাংলাদেশের জাতীয় ফল।"], ["তরমুজ", "🍉", "তরমুজ গরমে ভালো লাগে।"], ["নারকেল", "🥥", "নারকেলের পানি মিষ্টি।"]], "animals": [["গরু", "🐄", "গরু দুধ দেয়।"], ["ছাগল", "🐐", "ছাগল ঘাস খায়।"], ["কুকুর", "🐶", "কুকুর বাড়ি পাহারা দেয়।"], ["বিড়াল", "🐱", "বিড়াল দুধ খেতে ভালোবাসে।"], ["হাতি", "🐘", "হাতি বড় প্রাণী।"], ["বাঘ", "🐯", "বাঘ বনের রাজা।"], ["সিংহ", "🦁", "সিংহ গর্জন করে।"], ["পাখি", "🐦", "পাখি আকাশে উড়ে।"], ["মাছ", "🐟", "মাছ পানিতে থাকে।"], ["ঘোড়া", "🐴", "ঘোড়া দৌড়ে চলে।"]], "colours": [["লাল", "🔴", "লাল রং টকটকে।"], ["নীল", "🔵", "নীল রং আকাশের মতো।"], ["সবুজ", "🟢", "সবুজ রং গাছের পাতার মতো।"], ["হলুদ", "🟡", "হলুদ রং সূর্যের মতো।"], ["কমলা", "🟠", "কমলা রং কমলা ফলের মতো।"], ["গোলাপি", "🌸", "গোলাপি রং ফুলের মতো।"], ["বেগুনি", "🟣", "বেগুনি রং সুন্দর।"], ["সাদা", "⚪", "সাদা রং দুধের মতো।"], ["কালো", "⚫", "কালো রং রাতের মতো।"], ["বাদামি", "🟤", "বাদামি রং মাটির মতো।"]], "abcd": [["A", "এ", "Apple", "অ্যাপল", "🍎", "অ্যাপল একটি ফল।"], ["B", "বি", "Ball", "বল", "⚽", "বল দিয়ে খেলা হয়।"], ["C", "সি", "Cat", "বিড়াল", "🐱", "বিড়াল দুধ খেতে ভালোবাসে।"], ["D", "ডি", "Dog", "কুকুর", "🐶", "কুকুর বাড়ি পাহারা দেয়।"], ["E", "ই", "Elephant", "হাতি", "🐘", "হাতি বড় প্রাণী।"], ["F", "এফ", "Fish", "মাছ", "🐟", "মাছ পানিতে থাকে।"], ["G", "জি", "Grapes", "আঙুর", "🍇", "আঙুর ছোট ছোট গোল ফল।"], ["H", "এইচ", "Hen", "মুরগি", "🐔", "মুরগি ডিম দেয়।"], ["I", "আই", "Ice-cream", "আইসক্রিম", "🍦", "আইসক্রিম ঠান্ডা আর মিষ্টি।"], ["J", "জে", "Jug", "জগ", "🏺", "জগে পানি রাখা হয়।"], ["K", "কে", "Kite", "ঘুড়ি", "🪁", "ঘুড়ি আকাশে ওড়ে।"], ["L", "এল", "Lion", "সিংহ", "🦁", "সিংহ গর্জন করে।"], ["M", "এম", "Mango", "আম", "🥭", "আম একটি মিষ্টি ফল।"], ["N", "এন", "Nest", "বাসা", "🪹", "পাখি বাসায় থাকে।"], ["O", "ও", "Orange", "কমলা", "🍊", "কমলা একটি রসালো ফল।"], ["P", "পি", "Parrot", "টিয়া", "🦜", "টিয়া কথা বলতে পারে।"], ["Q", "কিউ", "Queen", "রানি", "👸", "রানি রাজ্য চালান।"], ["R", "আর", "Rabbit", "খরগোশ", "🐇", "খরগোশ লাফিয়ে চলে।"], ["S", "এস", "Sun", "সূর্য", "☀️", "সূর্য দিনে আলো দেয়।"], ["T", "টি", "Tiger", "বাঘ", "🐯", "বাঘ বনের রাজা।"], ["U", "ইউ", "Umbrella", "ছাতা", "☂️", "ছাতা বৃষ্টি থেকে বাঁচায়।"], ["V", "ভি", "Van", "ভ্যান", "🚐", "ভ্যানে জিনিসপত্র নেওয়া হয়।"], ["W", "ডাবলিউ", "Watch", "ঘড়ি", "⌚", "ঘড়ি সময় দেখায়।"], ["X", "এক্স", "Xylophone", "জাইলোফোন", "🎵", "জাইলোফোন একটি বাদ্যযন্ত্র।"], ["Y", "ওয়াই", "Yak", "ইয়াক", "🐂", "ইয়াক পাহাড়ের প্রাণী।"], ["Z", "জেড", "Zebra", "জেব্রা", "🦓", "জেব্রা ডোরাকাটা প্রাণী।"]], "multSuffix": {"1": "একে", "2": "দুয়ে", "3": "তিনে", "4": "চারে", "5": "পাঁচে", "6": "ছয়ে", "7": "সাতে", "8": "আটে", "9": "নয়ে", "10": "দশে"}, "numWord": {"0": "শূন্য", "1": "এক", "2": "দুই", "3": "তিন", "4": "চার", "5": "পাঁচ", "6": "ছয়", "7": "সাত", "8": "আট", "9": "নয়", "10": "দশ", "11": "এগারো", "12": "বারো", "13": "তেরো", "14": "চৌদ্দ", "15": "পনেরো", "16": "ষোলো", "17": "সতেরো", "18": "আঠারো", "19": "ঊনিশ", "20": "বিশ", "21": "একুশ", "22": "বাইশ", "23": "তেইশ", "24": "চব্বিশ", "25": "পঁচিশ", "26": "ছাব্বিশ", "27": "সাতাশ", "28": "আঠাশ", "29": "ঊনত্রিশ", "30": "তিরিশ", "31": "একত্রিশ", "32": "বত্রিশ", "33": "তেত্রিশ", "34": "চৌত্রিশ", "35": "পঁয়ত্রিশ", "36": "ছত্রিশ", "37": "সাঁইত্রিশ", "38": "আটত্রিশ", "39": "ঊনচল্লিশ", "40": "চল্লিশ", "41": "একচল্লিশ", "42": "বিয়াল্লিশ", "43": "তেতাল্লিশ", "44": "চুয়াল্লিশ", "45": "পঁয়তাল্লিশ", "46": "ছেচল্লিশ", "47": "সাতচল্লিশ", "48": "আটচল্লিশ", "49": "ঊনপঞ্চাশ", "50": "পঞ্চাশ", "51": "একান্ন", "52": "বাহান্ন", "53": "তিপ্পান্ন", "54": "চুয়ান্ন", "55": "পঞ্চান্ন", "56": "ছাপ্পান্ন", "57": "সাতান্ন", "58": "আটান্ন", "59": "ঊনষাট", "60": "ষাট", "61": "একষট্টি", "62": "বাষট্টি", "63": "তেষট্টি", "64": "চৌষট্টি", "65": "পঁয়ষট্টি", "66": "ছেষট্টি", "67": "সাতষট্টি", "68": "আটষট্টি", "69": "ঊনসত্তর", "70": "সত্তর", "71": "একাত্তর", "72": "বাহাত্তর", "73": "তিয়াত্তর", "74": "চুয়াত্তর", "75": "পঁচাত্তর", "76": "ছিয়াত্তর", "77": "সাতাত্তর", "78": "আটাত্তর", "79": "ঊনআশি", "80": "আশি", "81": "একাশি", "82": "বিরাশি", "83": "তিরাশি", "84": "চুরাশি", "85": "পঁচাশি", "86": "ছিয়াশি", "87": "সাতাশি", "88": "আটাশি", "89": "ঊননব্বই", "90": "নব্বই", "91": "একানব্বই", "92": "বিরানব্বই", "93": "তিরানব্বই", "94": "চুরানব্বই", "95": "পঁচানব্বই", "96": "ছিয়ানব্বই", "97": "সাতানব্বই", "98": "আটানব্বই", "99": "নিরানব্বই", "100": "একশো"}, "numDigit": {"0": "০", "1": "১", "2": "২", "3": "৩", "4": "৪", "5": "৫", "6": "৬", "7": "৭", "8": "৮", "9": "৯", "10": "১০", "11": "১১", "12": "১২", "13": "১৩", "14": "১৪", "15": "১৫", "16": "১৬", "17": "১৭", "18": "১৮", "19": "১৯", "20": "২০", "21": "২১", "22": "২২", "23": "২৩", "24": "২৪", "25": "২৫", "26": "২৬", "27": "২৭", "28": "২৮", "29": "২৯", "30": "৩০", "31": "৩১", "32": "৩২", "33": "৩৩", "34": "৩৪", "35": "৩৫", "36": "৩৬", "37": "৩৭", "38": "৩৮", "39": "৩৯", "40": "৪০", "41": "৪১", "42": "৪২", "43": "৪৩", "44": "৪৪", "45": "৪৫", "46": "৪৬", "47": "৪৭", "48": "৪৮", "49": "৪৯", "50": "৫০", "51": "৫১", "52": "৫২", "53": "৫৩", "54": "৫৪", "55": "৫৫", "56": "৫৬", "57": "৫৭", "58": "৫৮", "59": "৫৯", "60": "৬০", "61": "৬১", "62": "৬২", "63": "৬৩", "64": "৬৪", "65": "৬৫", "66": "৬৬", "67": "৬৭", "68": "৬৮", "69": "৬৯", "70": "৭০", "71": "৭১", "72": "৭২", "73": "৭৩", "74": "৭৪", "75": "৭৫", "76": "৭৬", "77": "৭৭", "78": "৭৮", "79": "৭৯", "80": "৮০", "81": "৮১", "82": "৮২", "83": "৮৩", "84": "৮৪", "85": "৮৫", "86": "৮৬", "87": "৮৭", "88": "৮৮", "89": "৮৯", "90": "৯০", "91": "৯১", "92": "৯২", "93": "৯৩", "94": "৯৪", "95": "৯৫", "96": "৯৬", "97": "৯৭", "98": "৯৮", "99": "৯৯", "100": "১০০"}};
 const pad2 = n => String(n).padStart(2,'0');
 const pad3 = n => String(n).padStart(3,'0');
 const letterAudio = i => 'audio/letter-'+pad2(i+1)+'.mp3';
@@ -88,10 +100,23 @@ const rhymeAudio = i => 'audio/rhyme-'+pad2(i+1)+'.mp3';
 const rhymeLineAudio = (i,j) => 'audio/rhyme-'+pad2(i+1)+'-l'+pad2(j+1)+'.mp3';
 const namtaAudio = (t,r) => 'audio/namta-'+t+'-'+r+'.mp3';
 const itemAudio = i => 'audio/item-'+pad2(i+1)+'.mp3';
+const abcdAudio = i => 'audio/abcd-'+pad2(i+1)+'.mp3';
 const quizAudio = name => 'audio/quiz-'+name+'.mp3';
 
 /* ---------- audio engine ---------- */
 let currentAudio = null, stopAll = false;
+/* B2: sequence token — every play-all / playSeq run takes a token; a manual
+   tap bumps the token, so a stale loop stops after its current await instead
+   of resuming at the old line. */
+let seqToken = 0;
+function bumpSeq(){ seqToken++; }
+/* B7: pending auto-advance timers (find-quiz + maths quiz), cancelled on
+   tab switch / stop so no audio or round starts in a hidden section. */
+let findQuizTimer = null, mathTimer = null;
+function clearPendingTimers(){
+  if(findQuizTimer){ clearTimeout(findQuizTimer); findQuizTimer=null; }
+  if(mathTimer){ clearTimeout(mathTimer); mathTimer=null; }
+}
 function speakFallback(text){
   return new Promise(res=>{
     try{
@@ -111,23 +136,41 @@ function playFile(src, fallbackText){
     let done = false;
     const finish = ()=>{ if(!done){ done=true; res(); } };
     a.onended = finish;
+    /* B2: resolve on pause/stop too — a paused audio used to leave its
+       promise hanging until the 30 s fallback, freezing play-all loops. */
+    a.onpause = finish;
     a.onerror = ()=>{ speakFallback(fallbackText||'').then(finish); };
     const p = a.play();
     if(p) p.catch(()=>{ speakFallback(fallbackText||'').then(finish); });
     setTimeout(finish, 30000);
   });
 }
+/* B2: tokenised sequence — stops if a manual tap started a newer sequence. */
 async function playSeq(list){
+  const tok = ++seqToken;
+  stopAll=false; /* B4: a deliberate tap is always heard, even inside the
+    300 ms window after ⏹ থামো — the token above already kills old loops. */
   for(const it of list){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     await playFile(it.src, it.text);
   }
 }
-function stopPlayback(){
-  stopAll = true;
+/* B2: a manual tap — invalidates any running play-all sequence, then plays
+   the tapped item once. All single-tap handlers use this, never playFile. */
+function playSingle(src, text){ bumpSeq(); stopAll=false; return playFile(src, text); }
+/* B4/B7: stop the current audio WITHOUT the 300 ms stopAll window, so a tap
+   right after a tab switch is heard, not swallowed. Also cancels pending
+   auto-advance timers and invalidates running play-all sequences. */
+function stopAudioOnly(){
+  bumpSeq();
+  clearPendingTimers();
   try{ if(currentAudio) currentAudio.pause(); }catch(e){}
   try{ speechSynthesis.cancel(); }catch(e){}
   document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
+}
+function stopPlayback(){
+  stopAudioOnly();
+  stopAll = true;
   setTimeout(()=>{ stopAll = false; }, 300);
 }
 function markPlaying(el){
@@ -138,13 +181,26 @@ function markPlaying(el){
 /* ---------- tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>{
   b.onclick = ()=>{
-    stopPlayback();
+    /* B4: stopAudioOnly, NOT stopPlayback — a plain tab switch must not set
+       the 300 ms stopAll window that used to swallow the next tap. */
+    stopAudioOnly();
     document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
     document.getElementById('sec-'+b.dataset.tab).classList.add('active');
   };
 });
+/* B6: tab-bar scroll cue — tap › to scroll the bar right; hide it when the
+   bar is already scrolled to the end. */
+(function(){
+  const nav=document.getElementById('tabs'), hint=document.getElementById('tab-hint');
+  if(!nav||!hint) return;
+  function updateHint(){ hint.classList.toggle('hidden', nav.scrollWidth-nav.clientWidth-nav.scrollLeft < 8); }
+  hint.onclick=()=>{ nav.scrollBy({left:220, behavior:'smooth'}); };
+  nav.addEventListener('scroll', updateHint);
+  window.addEventListener('resize', updateHint);
+  updateHint();
+})();
 
 /* ---------- letters ---------- */
 let curLetter = {sec:'swar', idx:0};
@@ -159,9 +215,9 @@ function showLetter(sec,i){
 }
 function playLetter(sec,i){
   showLetter(sec,i);
-  playFile(letterAudio(letterOffset(sec)+i), letterText(sec,i));
+  playSingle(letterAudio(letterOffset(sec)+i), letterText(sec,i));
 }
-function replayLetter(){ playFile(letterAudio(letterOffset(curLetter.sec)+curLetter.idx), letterText(curLetter.sec,curLetter.idx)); }
+function replayLetter(){ playSingle(letterAudio(letterOffset(curLetter.sec)+curLetter.idx), letterText(curLetter.sec,curLetter.idx)); }
 function nextLetter(){
   const list=letterList(curLetter.sec);
   const ni=(curLetter.idx+1)%list.length;
@@ -169,9 +225,10 @@ function nextLetter(){
 }
 async function playAllLetters(sec){
   stopAll=false;
+  const tok=++seqToken;
   const list=letterList(sec);
   for(let i=0;i<list.length;i++){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     showLetter(sec,i);
     await playFile(letterAudio(letterOffset(sec)+i), letterText(sec,i));
   }
@@ -190,9 +247,19 @@ function buildLetters(){
 }
 
 /* ---------- listen-and-find quiz ---------- */
-let findTarget=null, findStars={swar:0,byanjan:0};
+let findTarget=null, findStars={swar:0,byanjan:0,abcd:0};
+/* Quiz data per section: letters use letterAudio, ABCD uses abcdAudio. */
+function quizData(sec){
+  if(sec==='abcd') return {list:DATA.abcd, label:i=>DATA.abcd[i][0],
+    audio:i=>abcdAudio(i), text:i=>abcdText(i)};
+  return {list:letterList(sec), label:i=>letterList(sec)[i][0],
+    audio:i=>letterAudio(letterOffset(sec)+i), text:i=>letterText(sec,i)};
+}
 function findQuizStart(sec){
-  const list=letterList(sec);
+  /* B7: never start a round in a section the user has left. */
+  if(!document.getElementById('sec-'+sec).classList.contains('active')) return;
+  const q=quizData(sec);
+  const list=q.list;
   findTarget=Math.floor(Math.random()*list.length);
   const grid=document.getElementById('find-grid-'+sec);
   grid.innerHTML='';
@@ -200,33 +267,50 @@ function findQuizStart(sec){
   while(opts.size<4) opts.add(Math.floor(Math.random()*list.length));
   [...opts].sort(()=>Math.random()-0.5).forEach(i=>{
     const b=document.createElement('button');
-    b.className='tile'; b.textContent=list[i][0];
+    b.className='tile'; b.textContent=q.label(i);
     b.onclick=()=>findQuizAnswer(sec,i,b);
     grid.appendChild(b);
   });
-  playFile(letterAudio(letterOffset(sec)+findTarget), letterText(sec,findTarget));
+  playSingle(q.audio(findTarget), q.text(findTarget));
 }
 async function findQuizAnswer(sec,i,btn){
   if(i===findTarget){
     btn.classList.add('right'); btn.style.background='#E8F5E9'; btn.style.borderColor='#4CAF50';
     findStars[sec]++;
     document.getElementById('find-stars-'+sec).textContent='⭐ '+toBn(findStars[sec]);
-    await playFile(quizAudio('thik'),'ঠিক হয়েছে!');
-    setTimeout(()=>findQuizStart(sec), 600);
+    await playSeq([{src:quizAudio('thik'), text:'ঠিক হয়েছে!'}]);
+    /* B7: store the timer so a tab switch can cancel it; only auto-advance
+       if this section is still the one on screen. */
+    findQuizTimer=setTimeout(()=>{
+      findQuizTimer=null;
+      if(document.getElementById('sec-'+sec).classList.contains('active')) findQuizStart(sec);
+    }, 600);
   }else{
     btn.style.background='#FFEBEE'; btn.style.borderColor='#F44336';
-    playFile(quizAudio('abar'),'আবার চেষ্টা করো');
+    playSingle(quizAudio('abar'),'আবার চেষ্টা করো');
   }
 }
 
 /* ---------- numbers ---------- */
 function toBn(n){ return String(n).replace(/[0-9]/g, d=>'০১২৩৪৫৬৭৮৯'[d]); }
-function numWord(n){ return DATA.nums[n-1][2]; }
-function numDigit(n){ return DATA.nums[n-1][1]; }
+/* B1: DATA.nums is indexed BY VALUE (entry 0 is শূন্য), so 0 works too.
+   numDigit(0)='০', numWord(0)='শূন্য', numAudio(0)='audio/num-000.mp3'. */
+function numWord(n){ return DATA.nums[n][2]; }
+function numDigit(n){ return DATA.nums[n][1]; }
 function dotsHTML(n, cls){
+  /* B11: cap the displayed dots at 20 — 100 dots made the stage very tall.
+     The note keeps the real total: 20 dots × 5 = 100 (exact when divisible
+     by 20, otherwise just the total). */
+  const shown=Math.min(n,20);
   let h='<div class="dots">';
-  for(let i=0;i<n;i++) h+='<span class="dot '+(cls||'')+'"></span>';
-  return h+'</div>';
+  for(let i=0;i<shown;i++) h+='<span class="dot '+(cls||'')+'"></span>';
+  h+='</div>';
+  if(n>20){
+    h+='<div class="dots-note">'+(n%20===0
+      ? '● × '+toBn(n/20)+' = '+toBn(n)+'টি'
+      : 'মোট '+toBn(n)+'টি')+'</div>';
+  }
+  return h;
 }
 let curNum=1;
 function showNumber(n){
@@ -237,14 +321,15 @@ function showNumber(n){
 }
 function playNumber(n){
   showNumber(n);
-  playFile(numAudio(n), numDigit(n)+'। '+numWord(n)+'।');
+  playSingle(numAudio(n), numDigit(n)+'। '+numWord(n)+'।');
 }
-function replayNumber(){ playFile(numAudio(curNum), numDigit(curNum)+'। '+numWord(curNum)+'।'); }
+function replayNumber(){ playSingle(numAudio(curNum), numDigit(curNum)+'। '+numWord(curNum)+'।'); }
 function nextNumber(){ playNumber(curNum%100+1); }
 async function playAllNumbers(){
   stopAll=false;
+  const tok=++seqToken;
   for(let n=1;n<=100;n++){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     showNumber(n);
     await playFile(numAudio(n), numDigit(n)+'। '+numWord(n)+'।');
   }
@@ -286,16 +371,20 @@ function showRhyme(i){
 function playRhymeLine(j){
   const R=DATA.rhymes[curRhyme];
   markPlaying(document.getElementById('rhyme-line-'+j));
-  playFile(rhymeLineAudio(curRhyme,j), R.lines[j]);
+  playSingle(rhymeLineAudio(curRhyme,j), R.lines[j]);
 }
+/* B8+B2: "পুরো ছড়া শোনো" now plays the single full-rhyme file
+   (rhyme-01.mp3 … rhyme-10.mp3) instead of sequencing the line files —
+   one file, no line/highlight race, and the 10 full files are no longer dead.
+   Line-by-line taps still work via playRhymeLine above. */
 async function playAllRhyme(){
   stopAll=false;
+  const tok=++seqToken;
   const R=DATA.rhymes[curRhyme];
-  for(let j=0;j<R.lines.length;j++){
-    if(stopAll) break;
-    markPlaying(document.getElementById('rhyme-line-'+j));
-    await playFile(rhymeLineAudio(curRhyme,j), R.lines[j]);
-  }
+  markPlaying(document.querySelectorAll('.rhyme-title')[curRhyme]);
+  await playFile(rhymeAudio(curRhyme), R.lines.join(' '));
+  if(tok!==seqToken) return;
+  markPlaying(null);
 }
 
 /* ---------- namta ---------- */
@@ -325,12 +414,13 @@ function showTable(t){
 }
 function playNamtaRow(r){
   markPlaying(document.getElementById('namta-row-'+r));
-  playFile(namtaAudio(curTable,r), namtaSpoken(curTable,r));
+  playSingle(namtaAudio(curTable,r), namtaSpoken(curTable,r));
 }
 async function playAllNamta(){
   stopAll=false;
+  const tok=++seqToken;
   for(let r=1;r<=10;r++){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     markPlaying(document.getElementById('namta-row-'+r));
     await playFile(namtaAudio(curTable,r), namtaSpoken(curTable,r));
   }
@@ -414,10 +504,15 @@ async function mathAnswer(v,btn){
       {src:quizAudio('thik'), text:'ঠিক হয়েছে!'},
       {src:numAudio(mathQ.ans), text:numWord(mathQ.ans)}
     ]);
-    setTimeout(newMathQuestion, 500);
+    /* B7 (same class as the find-quiz): store the timer so a tab switch
+       cancels it, and only advance if the maths section is still on screen. */
+    mathTimer=setTimeout(()=>{
+      mathTimer=null;
+      if(document.getElementById('sec-maths').classList.contains('active')) newMathQuestion();
+    }, 500);
   }else{
     btn.classList.add('wrong');
-    playFile(quizAudio('abar'),'আবার চেষ্টা করো');
+    playSingle(quizAudio('abar'),'আবার চেষ্টা করো');
   }
 }
 
@@ -435,14 +530,15 @@ function showItem(i){
 }
 function playItem(i){
   showItem(i);
-  playFile(itemAudio(i), itemText(i));
+  playSingle(itemAudio(i), itemText(i));
 }
-function replayItem(){ playFile(itemAudio(curItem), itemText(curItem)); }
+function replayItem(){ playSingle(itemAudio(curItem), itemText(curItem)); }
 function nextItem(){ playItem((curItem+1)%20); }
 async function playAllItems(){
   stopAll=false;
+  const tok=++seqToken;
   for(let i=0;i<20;i++){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     showItem(i);
     await playFile(itemAudio(i), itemText(i));
   }
@@ -472,14 +568,15 @@ function showColour(i){
 }
 function playColour(i){
   showColour(i);
-  playFile(itemAudio(20+i), colourText(i));
+  playSingle(itemAudio(20+i), colourText(i));
 }
-function replayColour(){ playFile(itemAudio(20+curColour), colourText(curColour)); }
+function replayColour(){ playSingle(itemAudio(20+curColour), colourText(curColour)); }
 function nextColour(){ playColour((curColour+1)%10); }
 async function playAllColours(){
   stopAll=false;
+  const tok=++seqToken;
   for(let i=0;i<10;i++){
-    if(stopAll) break;
+    if(stopAll || tok!==seqToken) break;
     showColour(i);
     await playFile(itemAudio(20+i), colourText(i));
   }
@@ -494,8 +591,44 @@ function buildColours(){
   showColour(0);
 }
 
+/* ---------- ABCD (v1.1) ---------- */
+let curAbcd=0;
+function abcdText(i){ const A=DATA.abcd[i]; return A[1]+'। '+A[3]+'। '+A[5]; }
+function showAbcd(i){
+  curAbcd=i;
+  const A=DATA.abcd[i];
+  const st=document.getElementById('stage-abcd');
+  st.innerHTML='<div class="big">'+A[0]+'</div><div class="emoji">'+A[4]+'</div><div class="word">'+A[2]+' • '+A[3]+'</div><div class="meaning">'+A[5]+'</div><div class="row"><button class="btn blue" onclick="replayAbcd()">🔊 আবার শোনো</button><button class="btn" onclick="nextAbcd()">পরেরটা ➡</button></div>';
+  markPlaying(document.querySelectorAll('#grid-abcd .tile')[i]);
+}
+function playAbcd(i){
+  showAbcd(i);
+  playSingle(abcdAudio(i), abcdText(i));
+}
+function replayAbcd(){ playSingle(abcdAudio(curAbcd), abcdText(curAbcd)); }
+function nextAbcd(){ playAbcd((curAbcd+1)%26); }
+async function playAllAbcd(){
+  stopAll=false;
+  const tok=++seqToken;
+  for(let i=0;i<26;i++){
+    if(stopAll || tok!==seqToken) break;
+    showAbcd(i);
+    await playFile(abcdAudio(i), abcdText(i));
+  }
+}
+function buildAbcd(){
+  const g=document.getElementById('grid-abcd');
+  DATA.abcd.forEach((A,i)=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML=A[0]+'<small>'+A[2]+'</small>';
+    b.onclick=()=>playAbcd(i);
+    g.appendChild(b);
+  });
+  showAbcd(0);
+}
+
 /* ---------- init ---------- */
-buildLetters(); buildNumbers(); buildRhymes(); buildNamta(); buildItems(); buildColours();
+buildLetters(); buildNumbers(); buildRhymes(); buildNamta(); buildItems(); buildColours(); buildAbcd();
 setMathMode('add');
 </script>
 </body>

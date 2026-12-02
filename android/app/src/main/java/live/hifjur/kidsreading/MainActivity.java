@@ -17,7 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
  * Hifjur Kids Reading — WebView shell.
  *
  * Loads the bundled kids learning app from local assets
- * (file:///android_asset/index.html) with its 363 Bengali voice
+ * (file:///android_asset/index.html) with its 390 Bengali voice
  * MP3s (assets/audio/). Fully offline: no website, no internet,
  * no permissions needed.
  *
