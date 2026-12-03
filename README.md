@@ -8,7 +8,8 @@ no internet, no permissions needed.
 
 - **Package:** `live.hifjur.kidsreading`
 - **App name:** Hifjur Kids Reading
-- **Version:** 1.0 (versionCode 1)
+- **Version:** 1.2 (versionCode 3) — v1.2 pronunciation fix: bn-BD-NabanitaNeural
+  voice, letter names spoken twice ("অ, অ") for clarity.
 - **minSdk 21** (Android 5.0+)
 
 ## Build
