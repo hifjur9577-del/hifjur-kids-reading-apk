@@ -80,7 +80,13 @@ v1.2 audio backed up at `audio-v1.2-nabanita-backup/` (462 files).
 
 ## Build
 - Repo: https://github.com/hifjur9577-del/hifjur-kids-reading-apk
-- (Actions run id + sha256 to be filled after the build lands.)
+- Audio commit: `73cb112290e7dd88270ba58c27ef8de490ce4dee` (73cb112)
+- Actions run 47116218868: **SUCCESS** — BUILD SUCCESSFUL 1m48s;
+  aapt2 badging package `live.hifjur.kidsreading`, versionCode 4,
+  versionName 1.2 -> **1.3**; apksigner verify OK (debug cert SHA-256
+  e84e6c21…, keystore SHA-1 5F:D1:48:14:20:EE:B0:8F:50:43:15:41:B9:83:B4:8A:04:D8:70:1E);
+  MP3 count in APK = **462**; zip integrity OK.
+- Runner sha256: `5c715c969bc57505e118635fc4cd91d9a37ed2749bfe1ec5cb037b463ac4cc7b`
 
 ## NOT verified here — needs the parent agent
 - **Firebase Test Lab Robo test** (no gcloud CLI on this VM; BLOCKED on
